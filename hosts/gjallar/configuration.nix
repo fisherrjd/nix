@@ -131,6 +131,28 @@ in
     };
   };
 
+  # Daily personal TODO digest, weekdays 08:30. The script lives in the `todo`
+  # skill (jade-claude-team repo, linked at ~/.claude/skills/todo): a headless
+  # `claude -p "/todo digest"` builds ~/.claude/triage/<date>.md, then the
+  # functions_updates bot DMs the Top 5 and a dialog offers to open the /todo
+  # chat. The script caps the Claude run at 25 min and the dialog at 4h, so a
+  # stuck run cannot block the next day's fire.
+  launchd.user.agents.todo-digest = {
+    serviceConfig = {
+      Label = "com.jade.todo-digest";
+      ProgramArguments = [
+        "/bin/sh"
+        "/Users/${username}/.claude/skills/todo/scripts/daily-digest.sh"
+      ];
+      WorkingDirectory = "/Users/${username}";
+      StartCalendarInterval =
+        map (day: { Weekday = day; Hour = 8; Minute = 30; }) [ 1 2 3 4 5 ];
+      RunAtLoad = false; # no catch-up burst after wake
+      StandardOutPath = "/Users/${username}/.claude/triage/logs/launchd.log";
+      StandardErrorPath = "/Users/${username}/.claude/triage/logs/launchd.log";
+    };
+  };
+
   homebrew = {
     enable = true;
     taps = [

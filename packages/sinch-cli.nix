@@ -5,7 +5,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "sinch-cli";
-  version = "0.8.1";
+  version = "0.9.1";
 
   # @sinch/cli on npm is only a Node launcher shim; the actual bun-compiled
   # executable ships in the per-platform package, so fetch that directly.
@@ -13,7 +13,7 @@ stdenv.mkDerivation (finalAttrs: {
   #   curl -s https://registry.npmjs.org/@sinch%2fcli-darwin-arm64 | jq -r '.versions["<version>"].dist.integrity'
   src = fetchurl {
     url = "https://registry.npmjs.org/@sinch/cli-darwin-arm64/-/cli-darwin-arm64-${finalAttrs.version}.tgz";
-    hash = "sha512-4XfhD2eXRLmsiqH2z1I1auE9GPSmle5S3DOd2XPf7ijlbpzhOm+mcxYvfz0xVYItdDGqmClQHc3K6bf5v7ddug==";
+    hash = "sha512-O815iYTrNy0bWwX1l6CZbWpwtC/4EBskzJwQaJ1p2tF/wvpjH2aYZ4EaFUd02b/zRziWZ/6pWysTnfDISNhteA==";
   };
 
   dontBuild = true;
