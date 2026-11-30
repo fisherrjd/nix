@@ -36,6 +36,7 @@ let
 
     work = [
       gjallar
+      iphone
     ];
 
     # only the do-builder image still trusts every key; hosts use `logins` below
