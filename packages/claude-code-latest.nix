@@ -8,7 +8,7 @@
 let
   # version and hashes are rewritten in place by refresh_claude_code_latest
   # (mods/pog/refresh.nix); CI runs it nightly. To pin: --version X
-  version = "2.1.333";
+  version = "2.1.334";
 
   # Native bun-compiled binary from the per-platform npm package; the main
   # @anthropic-ai/claude-code package is just a JS launcher around these.
@@ -16,11 +16,11 @@ let
   platformMap = {
     aarch64-darwin = {
       npmPlatform = "darwin-arm64";
-      hash = "sha512-sMGTBVBBJXhUzyKtuIH5kOoUafns3PgJN8vZ++JEWqd9IGX4RnfD3yKocUMrS4un/YjeXikIZzfr5t2JruAl+Q==";
+      hash = "sha512-azMyWQtTR4f3I5rdlTHXu++Uj/4R0uW6hyZO/S1gD/b2EmTJAOb42wg9kD0ForO8kJJ7quGueTYv9s+sIDGUNw==";
     };
     x86_64-linux = {
       npmPlatform = "linux-x64";
-      hash = "sha512-DX5OhLe/2KSF8RhNE+qHfgksGAT4Cn8r9dpq1PNxNcQIg/6XPoOivqOTm3qjHOp0DDJPA01S9xeqSqvD5rV7ig==";
+      hash = "sha512-yTE0god52MSUmvLiIasNaY2H3ZRaeP5Utdke0WhmmrZA4QrekCh8ZvzYCDRaYSBNFCwbsAOtz4i7cWrbQH5EHw==";
     };
   };
 
