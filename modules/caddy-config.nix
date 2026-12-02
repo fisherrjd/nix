@@ -85,6 +85,8 @@ let
     "chores.jade.rip" = proxy "eldo:3030";
     "workout.jade.rip" = proxy "eldo:3041";
     "recipes.jade.rip" = proxy "eldo:3051";
+    # agent-published pages; the app does its own auth (API token + passkey)
+    "artifact.jade.rip" = proxy "eldo:3090";
 
     "grafana.jade.rip" = private "eldo:3000";
     "factory.jade.rip" = privateApp "eldo:3070";
