@@ -38,6 +38,12 @@ in
         ${hardenedCrypto}
         ${macXAuth}
 
+      Host eldo
+        User jade
+        PasswordAuthentication no
+        IdentitiesOnly yes
+        ${hardenedCrypto}
+
       Host gjallar
         HostName 192.168.50.197
         User jadfis

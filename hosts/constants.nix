@@ -44,7 +44,7 @@ let
   };
   # who can ssh into each machine, named by the machine the key lives on
   logins = with pubkeys; {
-    eldo = [ atlantis airbook iphone ];
+    eldo = [ atlantis airbook gjallar iphone ];
     bifrost = [ atlantis eldo airbook ];
     gjallar = [ atlantis iphone ];
     airbook = [ ];
