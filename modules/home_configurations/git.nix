@@ -1,5 +1,6 @@
-{ pkgs, config, ... }:
+{ pkgs, config, machine-name, ... }:
 let
+  isWork = machine-name == "gjallar";
   firstName = "jade";
   lastName = "fisher";
 in
@@ -19,7 +20,27 @@ in
     {
       enable = true;
       package = pkgs.gitFull;
-      signing.format = "openpgp";
+      # ssh commit signing and the Sinch GitLab email are gjallar only
+      signing =
+        if isWork then {
+          format = "ssh";
+          key = "~/.ssh/id_ed25519.pub";
+          signByDefault = true;
+        } else {
+          format = "openpgp";
+        };
+      # GitLab is the Sinch account (jade.fisher@sinch.com); everything else, GitHub included,
+      # stays on the default email below. Matched on the repo's remote URL.
+      includes = if isWork then [
+        {
+          condition = "hasconfig:remote.*.url:git@gitlab.com:*/**";
+          contents.user.email = "jade.fisher@sinch.com";
+        }
+        {
+          condition = "hasconfig:remote.*.url:https://gitlab.com/**";
+          contents.user.email = "jade.fisher@sinch.com";
+        }
+      ] else [ ];
       settings = {
         user = {
           name = "${firstName} ${lastName}";

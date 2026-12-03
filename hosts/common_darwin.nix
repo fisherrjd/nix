@@ -34,7 +34,7 @@ _:
       };
       screencapture = { location = "/Desktop"; type = "png"; };
       dock = {
-        autohide = false;
+        autohide = true;
         mru-spaces = false;
         orientation = "bottom";
         showhidden = true;

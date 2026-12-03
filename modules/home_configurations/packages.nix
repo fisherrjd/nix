@@ -50,9 +50,9 @@ in
         gron
         gum # learn about this
         gzip
-        hermes-agent
         hms
         htmlq
+        jacobi.jet-terminal
         jq
         kubectx
         kubernetes-helm
