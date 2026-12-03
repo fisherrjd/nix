@@ -86,31 +86,58 @@ in
     '';
     wheelNeedsPassword = false;
   };
+  programs = {
+    ssh.extraConfig = pkgs.lib.mkDefault ''
+      KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+      HostKeyAlgorithms ^ssh-mldsa44-ed25519,ssh-mldsa44-ed25519-cert,ssh-ed25519,ssh-ed25519-cert-v01@openssh.com
+    '';
+  };
   services = {
     tailscale.enable = true;
     # netdata.enable = true;
     openssh = {
       enable = true;
+      hostKeys = pkgs.lib.mkDefault [
+        {
+          path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+          type = "mldsa44-ed25519";
+        }
+        {
+          path = "/etc/ssh/ssh_host_ed25519_key";
+          type = "ed25519";
+        }
+      ];
       settings = {
-        PermitRootLogin = "no";
+        PermitRootLogin = pkgs.lib.mkDefault "no";
         PasswordAuthentication = false;
-        KexAlgorithms = [
-          "curve25519-sha256"
-          "curve25519-sha256@libssh.org"
+        KexAlgorithms = pkgs.lib.mkDefault [
+          "mlkem768x25519-sha256"
+          "sntrup761x25519-sha512"
+          "sntrup761x25519-sha512@openssh.com"
         ];
         Ciphers = [
           "chacha20-poly1305@openssh.com"
           "aes256-gcm@openssh.com"
-          # "aes128-gcm@openssh.com"
-          "aes256-ctr"
-          # "aes192-ctr"
-          # "aes128-ctr"
         ];
         Macs = [
           "hmac-sha2-512-etm@openssh.com"
           "hmac-sha2-256-etm@openssh.com"
           "umac-128-etm@openssh.com"
         ];
+        HostKeyAlgorithms = pkgs.lib.mkDefault (pkgs.lib.concatStringsSep "," [
+          "ssh-mldsa44-ed25519"
+          "ssh-mldsa44-ed25519-cert"
+          "ssh-ed25519"
+          "ssh-ed25519-cert-v01@openssh.com"
+        ]);
+        PubkeyAcceptedAlgorithms = pkgs.lib.mkDefault (pkgs.lib.concatStringsSep "," [
+          "ssh-mldsa44-ed25519"
+          "ssh-mldsa44-ed25519-cert"
+          "ssh-ed25519"
+          "ssh-ed25519-cert-v01@openssh.com"
+          "sk-ssh-ed25519@openssh.com"
+          "sk-ssh-ed25519-cert-v01@openssh.com"
+        ]);
       };
     };
   };

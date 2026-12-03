@@ -60,10 +60,12 @@ in
   ];
   services = {
     tailscale.enable = true;
+    inherit (common.services) openssh;
   };
 
   system.stateVersion = "24.05";
   programs.command-not-found.enable = false;
+  programs.ssh = common.programs.ssh;
 
 
 }

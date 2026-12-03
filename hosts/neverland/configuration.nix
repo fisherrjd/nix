@@ -53,8 +53,11 @@ in
   networking.hostName = hostname;
   inherit (common) nix;
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
-  programs.command-not-found.enable = false;
-  programs.nix-ld.enable = true;
+  programs = {
+    command-not-found.enable = false;
+    nix-ld.enable = true;
+    inherit (common.programs) ssh;
+  };
 
   system.stateVersion = "22.05";
 }

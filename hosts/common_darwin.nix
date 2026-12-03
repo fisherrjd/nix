@@ -1,5 +1,18 @@
-_:
+{ pkgs, ... }:
 {
+  environment = {
+    systemPackages = [ pkgs.openssh ];
+    etc = {
+      # Override Apple's /etc/ssh/crypto.conf (via 100-macos.conf), which prepends ^ecdh-sha2-nistp256.
+      "ssh/ssh_config.d/00-pq.conf".text = ''
+        KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+      '';
+      "ssh/sshd_config.d/00-pq.conf".text = ''
+        KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+        Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+      '';
+    };
+  };
   system = {
     defaults = {
       CustomSystemPreferences = {

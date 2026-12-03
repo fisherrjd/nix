@@ -39,25 +39,54 @@ in
   networking.firewall.enable = false;
   security.sudo.wheelNeedsPassword = false;
 
+  programs.ssh.extraConfig = ''
+    KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+    HostKeyAlgorithms ^ssh-mldsa44-ed25519,ssh-mldsa44-ed25519-cert,ssh-ed25519,ssh-ed25519-cert-v01@openssh.com
+  '';
+
   services = {
     openssh = {
       enable = true;
+      hostKeys = [
+        {
+          path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+          type = "mldsa44-ed25519";
+        }
+        {
+          path = "/etc/ssh/ssh_host_ed25519_key";
+          type = "ed25519";
+        }
+      ];
       settings = {
         PermitRootLogin = "prohibit-password";
         PasswordAuthentication = false;
         KexAlgorithms = [
-          "curve25519-sha256"
-          "curve25519-sha256@libssh.org"
+          "mlkem768x25519-sha256"
+          "sntrup761x25519-sha512"
+          "sntrup761x25519-sha512@openssh.com"
         ];
         Ciphers = [
           "chacha20-poly1305@openssh.com"
           "aes256-gcm@openssh.com"
-          "aes256-ctr"
         ];
         Macs = [
           "hmac-sha2-512-etm@openssh.com"
           "hmac-sha2-256-etm@openssh.com"
           "umac-128-etm@openssh.com"
+        ];
+        HostKeyAlgorithms = pkgs.lib.concatStringsSep "," [
+          "ssh-mldsa44-ed25519"
+          "ssh-mldsa44-ed25519-cert"
+          "ssh-ed25519"
+          "ssh-ed25519-cert-v01@openssh.com"
+        ];
+        PubkeyAcceptedAlgorithms = pkgs.lib.concatStringsSep "," [
+          "ssh-mldsa44-ed25519"
+          "ssh-mldsa44-ed25519-cert"
+          "ssh-ed25519"
+          "ssh-ed25519-cert-v01@openssh.com"
+          "sk-ssh-ed25519@openssh.com"
+          "sk-ssh-ed25519-cert-v01@openssh.com"
         ];
         X11Forwarding = true;
       };

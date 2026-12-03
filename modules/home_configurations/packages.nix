@@ -27,6 +27,7 @@ in
         codex-latest
         codex-acp
         claude-code-latest
+        antigravity-cli-latest
         claude-agent-acp
         jacobi.kimi-code
         curl

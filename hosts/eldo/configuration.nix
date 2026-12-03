@@ -10,7 +10,7 @@ let
   factorySrc = builtins.fetchGit {
     url = "ssh://git@github.com/fisherrjd/factory.git";
     ref = "main";
-    rev = "52d106130b01237b84ab2e2f550895c0b987dc45";
+    rev = "119dbdfbf82e41a7551b67808159de8f92870cd4";
   };
   # factory's flake outputs, built against this repo's nixpkgs
   factory = (import "${factorySrc}/flake.nix").outputs {
@@ -94,6 +94,7 @@ in
     openssh.authorizedKeys.keys = common.logins.eldo;
   };
   programs.nix-ld.enable = true;
+  programs.ssh = common.programs.ssh;
   environment.systemPackages = with pkgs; [
     vim
     vscode

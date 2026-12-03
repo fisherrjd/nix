@@ -10,6 +10,7 @@ jobs:
       matrix:
         # packages with a passthru.updateScript (see mods/pog/refresh.nix)
         attr:
+          - antigravity-cli-latest
           - claude-code-latest
     runs-on: ubuntu-24.04
     timeout-minutes: 30
