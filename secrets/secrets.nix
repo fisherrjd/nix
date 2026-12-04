@@ -14,4 +14,5 @@ in
   "grafana-secret-key.age".publicKeys = forEldo;
   "factory-github-app-key.age".publicKeys = forEldo;
   "ops-deployer-token.age".publicKeys = forEldo;
+  "cloudflare-ai-token.age".publicKeys = forEldo;
 }

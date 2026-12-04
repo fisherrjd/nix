@@ -14,6 +14,7 @@ Encrypted `.age` files in this folder. `secrets.nix` lists the keys that can dec
 | `grafana-secret-key` | grafana | eldo | grafana 400 |
 | `factory-github-app-key` | factory runner (fisherrjd-factory app) | eldo | factory-runner 0400 |
 | `ops-deployer-token` | ops deploy runner, to register itself | eldo | root 0400 |
+| `cloudflare-ai-token` | model-router (Cloudflare Workers AI Clef) | eldo | model-router 0400 |
 | `caddy` | caddy | bifrost | root 600 |
 
 Who can decrypt:

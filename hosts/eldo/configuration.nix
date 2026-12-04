@@ -10,11 +10,22 @@ let
   factorySrc = builtins.fetchGit {
     url = "ssh://git@github.com/fisherrjd/factory.git";
     ref = "main";
-    rev = "119dbdfbf82e41a7551b67808159de8f92870cd4";
+    rev = "de3895f8b521a6b84484e77c726f1d9c1147e6d3";
   };
   # factory's flake outputs, built against this repo's nixpkgs
   factory = (import "${factorySrc}/flake.nix").outputs {
     self = factory;
+    inherit (flake.inputs) nixpkgs;
+  };
+  # Task-routing daemon (github.com/fisherrjd/router), fetched the same way as factory.
+  # Bump: set rev to the new fisherrjd/router main commit.
+  routerSrc = builtins.fetchGit {
+    url = "ssh://git@github.com/fisherrjd/router.git";
+    ref = "main";
+    rev = "20e3c895500b3dacd41d87ec3ed8ba1fb44593ae";
+  };
+  modelRouter = (import "${routerSrc}/flake.nix").outputs {
+    self = modelRouter;
     inherit (flake.inputs) nixpkgs;
   };
 in
@@ -27,6 +38,7 @@ in
       ../../modules/obsidian-autocommit.nix
       ../../modules/monitoring.nix
       factory.nixosModules.default
+      modelRouter.nixosModules.default
       { inherit (common) services; }
     ];
   # Bootloader.
@@ -46,6 +58,11 @@ in
       factory-github-app-key = {
         file = ../../secrets/factory-github-app-key.age;
         owner = "factory-runner";
+        mode = "0400";
+      };
+      cloudflare-ai-token = {
+        file = ../../secrets/cloudflare-ai-token.age;
+        owner = "model-router";
         mode = "0400";
       };
       # fine-grained PAT, fisherrjd/ops only, Administration RW; read by the runner's root ExecStartPre
@@ -168,6 +185,17 @@ in
         user = username;
         repoPath = "/home/${username}/syncthing/obsidian";
         gitName = hostname;
+      };
+
+      # Hybrid task-routing daemon for factory (github.com/fisherrjd/router)
+      model-router = {
+        enable = true;
+        classifierApiKeyFile = config.age.secrets.cloudflare-ai-token.path;
+        settings.classifier = {
+          mode = "clef";
+          account_id = "36c0711fd0c3d4850285f621950077a2";
+          model = "@cf/cloudflare/clef";
+        };
       };
 
       # Software factory: sandbox, runner and web app (github.com/fisherrjd/factory)
