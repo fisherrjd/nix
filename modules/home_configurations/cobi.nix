@@ -9,6 +9,7 @@ in
   home.packages = with jacobi;
     lib.flatten [
       nixup
+      jix
       docker_pog_scripts
       k8s_pog_scripts
       aws_pog_scripts

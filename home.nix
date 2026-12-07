@@ -122,6 +122,11 @@ in
     direnv = {
       enable = true;
       nix-direnv.enable = true;
+      # Loaded after lib/hm-nix-direnv.sh, so `use jix` works everywhere and
+      # opt-in `JIX_OVERRIDE_DIRENV=1` wraps nix-direnv cleanly with fallback.
+      stdlib = ''
+        source ${flake.inputs.jacobi.legacyPackages.${pkgs.stdenv.hostPlatform.system}.jix}/share/jix-direnv/direnvrc
+      '';
     };
 
     readline = {
