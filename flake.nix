@@ -49,6 +49,8 @@
       forAllSystems = lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ];
       legacyPackages = forAllSystems
         (system: import ./. { flake = self; inherit system; });
+      # home-manager reuses the system's overlaid pkgs instead of evaluating a plain nixpkgs of its own
+      hmGlobalPkgs = { home-manager.useGlobalPkgs = true; };
     in
     {
       inherit legacyPackages;
@@ -61,6 +63,8 @@
           specialArgs = { flake = self; machine-name = name; };
           modules = [
             self.inputs.agenix.nixosModules.default
+            self.inputs.home-manager.nixosModules.default
+            hmGlobalPkgs
             ./hosts/${name}/configuration.nix
           ];
         });
@@ -70,6 +74,8 @@
           pkgs = self.legacyPackages.aarch64-darwin;
           specialArgs = { flake = self; machine-name = name; };
           modules = [
+            self.inputs.home-manager.darwinModules.default
+            hmGlobalPkgs
             ./hosts/common_darwin.nix
             "${self.inputs.jacobi}/hosts/modules/darwin/llama-server.nix"
             ./modules/darwin/splash.nix
