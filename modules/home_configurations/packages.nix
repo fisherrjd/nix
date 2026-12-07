@@ -20,8 +20,6 @@ in
         caddy
         jacobi.ccusage
         coreutils-full
-        codex-latest
-        codex-acp
         claude-code-latest
         antigravity-cli-latest
         claude-agent-acp
