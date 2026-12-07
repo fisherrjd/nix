@@ -31,16 +31,17 @@ in
         };
       # GitLab is the Sinch account (jade.fisher@sinch.com); everything else, GitHub included,
       # stays on the default email below. Matched on the repo's remote URL.
-      includes = if isWork then [
-        {
-          condition = "hasconfig:remote.*.url:git@gitlab.com:*/**";
-          contents.user.email = "jade.fisher@sinch.com";
-        }
-        {
-          condition = "hasconfig:remote.*.url:https://gitlab.com/**";
-          contents.user.email = "jade.fisher@sinch.com";
-        }
-      ] else [ ];
+      includes =
+        if isWork then [
+          {
+            condition = "hasconfig:remote.*.url:git@gitlab.com:*/**";
+            contents.user.email = "jade.fisher@sinch.com";
+          }
+          {
+            condition = "hasconfig:remote.*.url:https://gitlab.com/**";
+            contents.user.email = "jade.fisher@sinch.com";
+          }
+        ] else [ ];
       settings = {
         user = {
           name = "${firstName} ${lastName}";

@@ -49,6 +49,16 @@ in
     tools.darwin-uninstaller.enable = false;
     primaryUser = mkDefault username;
     stateVersion = 4;
+    # Wake the Mac at 9:13 daily (works with the lid closed, on AC power) so the
+    # 9:15 gitlab-issue-agent launchd job below actually fires. caffeinate cannot
+    # prevent lid-close sleep, and launchd skips a missed StartCalendarInterval if
+    # the machine was off. pmset stores one repeating wake event system-wide and
+    # re-running the command is idempotent, so an activation script is the
+    # declarative-enough home for it (nix-darwin has no native pmset repeat option).
+    activationScripts.postActivation.text = ''
+      echo "setting daily 07:13 wake for gitlab-issue-agent" >&2
+      pmset repeat wake MTWRFSU 07:13:00
+    '';
   };
   ids.gids.nixbld = 350;
 
@@ -82,74 +92,65 @@ in
     };
   };
 
-  launchd.user.agents.caffeinate = {
-    serviceConfig = {
-      Label = "jade.caffeinate";
-      ProgramArguments = [ "/usr/bin/caffeinate" "-dims" ];
-      RunAtLoad = true;
-      KeepAlive = true; # Keeps caffeinate running even if it exits
+  launchd.user.agents = {
+    caffeinate = {
+      serviceConfig = {
+        Label = "jade.caffeinate";
+        ProgramArguments = [ "/usr/bin/caffeinate" "-dims" ];
+        RunAtLoad = true;
+        KeepAlive = true; # Keeps caffeinate running even if it exits
+      };
     };
-  };
 
-  # Wake the Mac at 9:13 daily (works with the lid closed, on AC power) so the
-  # 9:15 gitlab-issue-agent launchd job below actually fires. caffeinate cannot
-  # prevent lid-close sleep, and launchd skips a missed StartCalendarInterval if
-  # the machine was off. pmset stores one repeating wake event system-wide and
-  # re-running the command is idempotent, so an activation script is the
-  # declarative-enough home for it (nix-darwin has no native pmset repeat option).
-  system.activationScripts.postActivation.text = ''
-    echo "setting daily 07:13 wake for gitlab-issue-agent" >&2
-    pmset repeat wake MTWRFSU 07:13:00
-  '';
-
-  # Daily GitLab status to Slack: `triage functions --slack` runs the full cycle
-  # (triage to files -> KB digest folding the verdicts in -> ONE Slack post).
-  # LM Studio server is started best-effort first; if it or the model is
-  # unavailable, triage records errors and the digest falls back to facts-only,
-  # so the post still goes out.
-  launchd.user.agents.gitlab-issue-agent = {
-    serviceConfig = {
-      Label = "com.sinch.gitlab-issue-agent";
-      ProgramArguments = [
-        "/bin/sh"
-        "-c"
-        (lib.concatStringsSep "; " [
-          "/Users/${username}/.lmstudio/bin/lms server start || true"
-          # Hard wall-clock cap. launchd will NOT start a run while the previous
-          # instance is still alive, so one hung run silently kills the schedule
-          # until someone notices: on 2026-09-05 a GitLab read with no timeout
-          # hung and no daily cycle ran for six days. A normal run is ~10 min;
-          # 2h is generous and still leaves 22h of slack before the next fire.
-          "${pkgs.coreutils}/bin/timeout -k 30 7200 /Users/${username}/.nix-profile/bin/direnv exec . triage functions --slack"
-        ])
-      ];
-      WorkingDirectory = "/Users/${username}/github/gitlab-issue-agent";
-      StartCalendarInterval = [{ Hour = 7; Minute = 15; }];
-      RunAtLoad = false; # no catch-up burst after wake
-      StandardOutPath = "/Users/${username}/github/gitlab-issue-agent/out/agent.log";
-      StandardErrorPath = "/Users/${username}/github/gitlab-issue-agent/out/agent.log";
+    # Daily GitLab status to Slack: `triage functions --slack` runs the full cycle
+    # (triage to files -> KB digest folding the verdicts in -> ONE Slack post).
+    # LM Studio server is started best-effort first; if it or the model is
+    # unavailable, triage records errors and the digest falls back to facts-only,
+    # so the post still goes out.
+    gitlab-issue-agent = {
+      serviceConfig = {
+        Label = "com.sinch.gitlab-issue-agent";
+        ProgramArguments = [
+          "/bin/sh"
+          "-c"
+          (lib.concatStringsSep "; " [
+            "/Users/${username}/.lmstudio/bin/lms server start || true"
+            # Hard wall-clock cap. launchd will NOT start a run while the previous
+            # instance is still alive, so one hung run silently kills the schedule
+            # until someone notices: on 2026-09-05 a GitLab read with no timeout
+            # hung and no daily cycle ran for six days. A normal run is ~10 min;
+            # 2h is generous and still leaves 22h of slack before the next fire.
+            "${pkgs.coreutils}/bin/timeout -k 30 7200 /Users/${username}/.nix-profile/bin/direnv exec . triage functions --slack"
+          ])
+        ];
+        WorkingDirectory = "/Users/${username}/github/gitlab-issue-agent";
+        StartCalendarInterval = [{ Hour = 7; Minute = 15; }];
+        RunAtLoad = false; # no catch-up burst after wake
+        StandardOutPath = "/Users/${username}/github/gitlab-issue-agent/out/agent.log";
+        StandardErrorPath = "/Users/${username}/github/gitlab-issue-agent/out/agent.log";
+      };
     };
-  };
 
-  # Daily personal TODO digest, weekdays 08:30. The script lives in the `todo`
-  # skill (jade-claude-team repo, linked at ~/.claude/skills/todo): a headless
-  # `claude -p "/todo digest"` builds ~/.claude/triage/<date>.md, then the
-  # functions_updates bot DMs the Top 5 and a dialog offers to open the /todo
-  # chat. The script caps the Claude run at 25 min and the dialog at 4h, so a
-  # stuck run cannot block the next day's fire.
-  launchd.user.agents.todo-digest = {
-    serviceConfig = {
-      Label = "com.jade.todo-digest";
-      ProgramArguments = [
-        "/bin/sh"
-        "/Users/${username}/.claude/skills/todo/scripts/daily-digest.sh"
-      ];
-      WorkingDirectory = "/Users/${username}";
-      StartCalendarInterval =
-        map (day: { Weekday = day; Hour = 8; Minute = 30; }) [ 1 2 3 4 5 ];
-      RunAtLoad = false; # no catch-up burst after wake
-      StandardOutPath = "/Users/${username}/.claude/triage/logs/launchd.log";
-      StandardErrorPath = "/Users/${username}/.claude/triage/logs/launchd.log";
+    # Daily personal TODO digest, weekdays 08:30. The script lives in the `todo`
+    # skill (jade-claude-team repo, linked at ~/.claude/skills/todo): a headless
+    # `claude -p "/todo digest"` builds ~/.claude/triage/<date>.md, then the
+    # functions_updates bot DMs the Top 5 and a dialog offers to open the /todo
+    # chat. The script caps the Claude run at 25 min and the dialog at 4h, so a
+    # stuck run cannot block the next day's fire.
+    todo-digest = {
+      serviceConfig = {
+        Label = "com.jade.todo-digest";
+        ProgramArguments = [
+          "/bin/sh"
+          "/Users/${username}/.claude/skills/todo/scripts/daily-digest.sh"
+        ];
+        WorkingDirectory = "/Users/${username}";
+        StartCalendarInterval =
+          map (day: { Weekday = day; Hour = 8; Minute = 30; }) [ 1 2 3 4 5 ];
+        RunAtLoad = false; # no catch-up burst after wake
+        StandardOutPath = "/Users/${username}/.claude/triage/logs/launchd.log";
+        StandardErrorPath = "/Users/${username}/.claude/triage/logs/launchd.log";
+      };
     };
   };
 
