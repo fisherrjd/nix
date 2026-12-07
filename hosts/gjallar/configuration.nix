@@ -45,15 +45,16 @@ in
     tools.darwin-uninstaller.enable = false;
     primaryUser = mkDefault username;
     stateVersion = 4;
-    # Wake the Mac at 9:13 daily (works with the lid closed, on AC power) so the
-    # 9:15 gitlab-issue-agent launchd job below actually fires. caffeinate cannot
+    # Wake the Mac at 6:58 daily (works with the lid closed, on AC power) so the
+    # 7:00 todo-digest and 7:15 gitlab-issue-agent launchd jobs below actually
+    # fire. caffeinate cannot
     # prevent lid-close sleep, and launchd skips a missed StartCalendarInterval if
     # the machine was off. pmset stores one repeating wake event system-wide and
     # re-running the command is idempotent, so an activation script is the
     # declarative-enough home for it (nix-darwin has no native pmset repeat option).
     activationScripts.postActivation.text = ''
-      echo "setting daily 07:13 wake for gitlab-issue-agent" >&2
-      pmset repeat wake MTWRFSU 07:13:00
+      echo "setting daily 06:58 wake for todo-digest and gitlab-issue-agent" >&2
+      pmset repeat wake MTWRFSU 06:58:00
     '';
   };
   ids.gids.nixbld = 350;
@@ -127,7 +128,7 @@ in
       };
     };
 
-    # Daily personal TODO digest, weekdays 08:30. The script lives in the `todo`
+    # Daily personal TODO digest, weekdays 07:00. The script lives in the `todo`
     # skill (jade-claude-team repo, linked at ~/.claude/skills/todo): a headless
     # `claude -p "/todo digest"` builds ~/.claude/triage/<date>.md, then the
     # functions_updates bot DMs the Top 5 and a dialog offers to open the /todo
@@ -142,7 +143,7 @@ in
         ];
         WorkingDirectory = "/Users/${username}";
         StartCalendarInterval =
-          map (day: { Weekday = day; Hour = 8; Minute = 30; }) [ 1 2 3 4 5 ];
+          map (day: { Weekday = day; Hour = 7; Minute = 0; }) [ 1 2 3 4 5 ];
         RunAtLoad = false; # no catch-up burst after wake
         StandardOutPath = "/Users/${username}/.claude/triage/logs/launchd.log";
         StandardErrorPath = "/Users/${username}/.claude/triage/logs/launchd.log";
