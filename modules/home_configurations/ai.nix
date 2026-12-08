@@ -342,7 +342,7 @@ in
       enable = lib.mkOption {
         type = lib.types.bool;
         default = cfg.profile == "personal";
-        description = "Install ai-notify and notification hook script (disabled on work hosts).";
+        description = "Install ai-notify and the ntfy skill (disabled on work hosts).";
       };
 
       url = lib.mkOption {
@@ -430,18 +430,6 @@ in
               exit 2
             fi
           fi
-        '';
-      };
-    } // lib.optionalAttrs cfg.ntfy.enable {
-      ".claude/hooks/ai-notify-hook.sh" = {
-        executable = true;
-        force = true;
-        text = ''
-          #!/bin/sh
-          set -eu
-          payload="$(cat)"
-          msg="$(printf '%s' "$payload" | ${pkgs.jq}/bin/jq -r '.message // .title // .stop_reason // "Claude Code needs attention"' 2>/dev/null || echo "Claude Code needs attention")"
-          exec ${aiNotify}/bin/ai-notify --title ${lib.escapeShellArg "Claude (${machine-name})"} "$msg"
         '';
       };
     };
