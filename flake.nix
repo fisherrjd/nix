@@ -26,11 +26,6 @@
       url = "github:fisherrjd/wisp";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # oh-my-pi coding agent; provides the `omp` binary
-    oh-my-pi = {
-      url = "github:can1357/oh-my-pi";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     vscode-server.url = "github:msteen/nixos-vscode-server";
     agenix = {
       url = "github:ryantm/agenix";

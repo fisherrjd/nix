@@ -6,7 +6,6 @@
 { config, lib, pkgs, flake, machine-name, ... }:
 let
   cfg = config.my.ai;
-  inherit (pkgs.hax) isLinux;
   jacobi = flake.inputs.jacobi.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
   harnessDirs = {
@@ -226,10 +225,8 @@ in
       pkgs.claude-agent-acp
       jacobi.kimi-code
       jacobi.ccusage
-      pkgs.omp
       pkgs.wisp
       aiDoctor
-      (lib.optional (isLinux || cfg.profile == "work") pkgs.pi-coding-agent)
       (lib.optional (cfg.profile == "work") pkgs.opencode)
       (lib.optional cfg.artifact.enable artifactCli)
     ];
