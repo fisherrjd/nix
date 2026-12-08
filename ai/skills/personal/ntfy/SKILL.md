@@ -19,10 +19,14 @@ ai-notify --topic alerts --title "Blocked" --priority urgent "Needs approval on 
 
 | Flag | Default | Notes |
 | :--- | :--- | :--- |
-| `--topic <name>` | `ai` | Target ntfy topic (`ai`, `alerts`, etc.) |
+| `--topic <name>` | `$AI_NOTIFY_TOPIC` or `~/.config/ntfy/topic` | Target ntfy topic (kept out of git) |
 | `--title <text>` | none | Notification title (include harness + host, e.g. `Claude (eldo)`) |
 | `--priority <1..5\|min\|low\|default\|high\|urgent>` | `default` | Use `high` or `urgent` only when blocked or on failure |
 | `--url <https://...>` | none | Sets `Click:` header so tapping opens the link (great for `artifact` URLs) |
+
+## Setup
+
+Store the default topic in `~/.config/ntfy/topic` (`chmod 600`), and optionally a bearer token in `~/.config/ntfy/token` (`chmod 600`, or `NTFY_TOKEN`).
 
 ## Guidelines
 

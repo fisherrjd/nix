@@ -70,14 +70,13 @@ let
     name = "ai-notify";
     description = "Send a push notification via ntfy (${cfg.ntfy.url})";
     strict = true;
-    runtimeInputs = [ pkgs.curl ];
+    runtimeInputs = [ pkgs.curl pkgs.coreutils pkgs.gnused ];
     flags = [
       {
         name = "topic";
         short = "T";
-        default = cfg.ntfy.topic;
         envVar = "AI_NOTIFY_TOPIC";
-        description = "Target ntfy topic";
+        description = "Target ntfy topic (defaults to ~/.config/ntfy/topic)";
       }
       {
         name = "title";
@@ -107,11 +106,45 @@ let
       if [ "$#" -eq 0 ]; then
         die "message is required" 2
       fi
+
+      read_first_line() {
+        local line=""
+        if [ -r "$1" ]; then
+          IFS= read -r line <"$1" || true
+          printf '%s' "$line" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'
+        fi
+      }
+
+      cfg_dir="''${XDG_CONFIG_HOME:-$HOME/.config}/ntfy"
+      if [ -z "$topic" ]; then
+        topic="$(read_first_line "$cfg_dir/topic")"
+      fi
+      if [ -z "$topic" ]; then
+        die "no ntfy topic: pass --topic, set AI_NOTIFY_TOPIC, or write $cfg_dir/topic" 2
+      fi
+
+      token="''${NTFY_TOKEN:-}"
+      if [ -z "$token" ]; then
+        token="$(read_first_line "$cfg_dir/token")"
+      fi
+
       args=(-fsS --max-time 10)
       [ -n "$title" ] && args+=(-H "Title: $title")
       [ -n "$priority" ] && args+=(-H "Priority: $priority")
       [ -n "$url" ] && args+=(-H "Click: $url")
-      curl "''${args[@]}" -d "$*" ${lib.escapeShellArg cfg.ntfy.url}/"$topic" >/dev/null
+
+      auth_cfg=""
+      if [ -n "$token" ]; then
+        auth_cfg="$(umask 077 && mktemp)"
+        escaped="$(printf '%s' "$token" | sed 's/\\/\\\\/g; s/"/\\"/g')"
+        printf 'header = "Authorization: Bearer %s"\n' "$escaped" >"$auth_cfg"
+        args+=(-K "$auth_cfg")
+      fi
+
+      status=0
+      curl "''${args[@]}" -d "$*" ${lib.escapeShellArg cfg.ntfy.url}/"$topic" >/dev/null || status=$?
+      [ -n "$auth_cfg" ] && rm -f -- "$auth_cfg"
+      exit "$status"
     '';
   };
 
@@ -185,6 +218,30 @@ let
       fi
       ''}
       ${lib.optionalString cfg.ntfy.enable ''
+      ntfy_topic_file="$HOME/.config/ntfy/topic"
+      if [ -n "''${AI_NOTIFY_TOPIC:-}" ]; then
+        ok "AI_NOTIFY_TOPIC env var is set"
+      elif [ -s "$ntfy_topic_file" ]; then
+        perms="$(stat -c %a "$ntfy_topic_file" 2>/dev/null || stat -f %Lp "$ntfy_topic_file" 2>/dev/null || echo unknown)"
+        if [ "$perms" != "600" ] && [ "$perms" != "400" ]; then
+          warn "$ntfy_topic_file permissions are $perms (expected 600 or 400)"
+        else
+          ok "$ntfy_topic_file present (mode $perms)"
+        fi
+      else
+        fail "no ntfy topic at $ntfy_topic_file or AI_NOTIFY_TOPIC"
+      fi
+
+      ntfy_token_file="$HOME/.config/ntfy/token"
+      if [ -s "$ntfy_token_file" ]; then
+        perms="$(stat -c %a "$ntfy_token_file" 2>/dev/null || stat -f %Lp "$ntfy_token_file" 2>/dev/null || echo unknown)"
+        if [ "$perms" != "600" ] && [ "$perms" != "400" ]; then
+          warn "$ntfy_token_file permissions are $perms (expected 600 or 400)"
+        else
+          ok "$ntfy_token_file present (mode $perms)"
+        fi
+      fi
+
       if curl -fsS --max-time 5 ${lib.escapeShellArg "${cfg.ntfy.url}/v1/health"} >/dev/null; then
         ok "ntfy reachable (${cfg.ntfy.url})"
       else
@@ -211,6 +268,12 @@ let
         fail "personal artifact token present on work host"
       else
         ok "no personal artifact token present"
+      fi
+
+      if [ -e "$HOME/.config/ntfy/topic" ] || [ -e "$HOME/.config/ntfy/token" ] || [ -n "''${AI_NOTIFY_TOPIC:-}" ] || [ -n "''${NTFY_TOKEN:-}" ]; then
+        fail "personal ntfy config present on work host"
+      else
+        ok "no personal ntfy config present"
       fi
 
       harness_dirs=(
@@ -288,10 +351,16 @@ in
         description = "Base URL of the ntfy server.";
       };
 
-      topic = lib.mkOption {
-        type = lib.types.str;
-        default = "ai";
-        description = "Default ntfy topic used by ai-notify.";
+      topicFile = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        description = "Optional out-of-store path (e.g. agenix secret) symlinked to ~/.config/ntfy/topic.";
+      };
+
+      tokenFile = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        description = "Optional out-of-store path (e.g. agenix secret) symlinked to ~/.config/ntfy/token.";
       };
     };
 
@@ -330,7 +399,7 @@ in
           fpath="$(printf '%s' "$payload" | ${pkgs.jq}/bin/jq -r '.tool_input.file_path // .tool_input.path // empty' 2>/dev/null || true)"
 
           case "$fpath" in
-            */.ssh/id_*|*/.config/artifact/token)
+            */.ssh/id_*|*/.config/artifact/token|*/.config/ntfy/*)
               echo "ai-guard: blocked access to sensitive credential path: $fpath" >&2
               exit 2
               ;;
@@ -338,7 +407,7 @@ in
 
           if [ -n "$cmd" ]; then
             case "$cmd" in
-              *".ssh/id_"*|*".config/artifact/token"*)
+              *".ssh/id_"*|*".config/artifact/token"*|*".config/ntfy/"*)
                 echo "ai-guard: blocked command referencing credential path" >&2
                 exit 2
                 ;;
@@ -377,16 +446,31 @@ in
       };
     };
 
-    xdg.configFile = lib.optionalAttrs cfg.artifact.enable (
-      {
-        "artifact/url".text = "${cfg.artifact.url}\n";
-      }
-      // lib.optionalAttrs (cfg.artifact.tokenFile != null) {
-        "artifact/token" = {
-          source = config.lib.file.mkOutOfStoreSymlink cfg.artifact.tokenFile;
-          force = true;
-        };
-      }
-    );
+    xdg.configFile =
+      (lib.optionalAttrs cfg.artifact.enable (
+        {
+          "artifact/url".text = "${cfg.artifact.url}\n";
+        }
+        // lib.optionalAttrs (cfg.artifact.tokenFile != null) {
+          "artifact/token" = {
+            source = config.lib.file.mkOutOfStoreSymlink cfg.artifact.tokenFile;
+            force = true;
+          };
+        }
+      ))
+      // (lib.optionalAttrs cfg.ntfy.enable (
+        (lib.optionalAttrs (cfg.ntfy.topicFile != null) {
+          "ntfy/topic" = {
+            source = config.lib.file.mkOutOfStoreSymlink cfg.ntfy.topicFile;
+            force = true;
+          };
+        })
+        // (lib.optionalAttrs (cfg.ntfy.tokenFile != null) {
+          "ntfy/token" = {
+            source = config.lib.file.mkOutOfStoreSymlink cfg.ntfy.tokenFile;
+            force = true;
+          };
+        })
+      ));
   };
 }
