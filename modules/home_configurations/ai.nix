@@ -66,76 +66,67 @@ let
     '';
   };
 
-  aiNotify = pkgs.writeShellApplication {
+  aiNotify = pkgs.pog {
     name = "ai-notify";
+    description = "Send a push notification via ntfy (${cfg.ntfy.url})";
+    strict = true;
     runtimeInputs = [ pkgs.curl ];
-    text = ''
-      topic=${lib.escapeShellArg cfg.ntfy.topic}
-      title=""
-      priority=""
-      url=""
-
-      while [ "$#" -gt 0 ]; do
-        case "$1" in
-          --topic)
-            topic="''${2:?--topic requires a value}"
-            shift 2
-            ;;
-          --title)
-            title="''${2:?--title requires a value}"
-            shift 2
-            ;;
-          --priority)
-            priority="''${2:?--priority requires a value}"
-            shift 2
-            ;;
-          --url)
-            url="''${2:?--url requires a value}"
-            shift 2
-            ;;
-          -h|--help)
-            echo "usage: ai-notify [--topic T] [--title T] [--priority P] [--url U] <message...>"
-            exit 0
-            ;;
-          --)
-            shift
-            break
-            ;;
-          -*)
-            echo "ai-notify: unknown option: $1" >&2
-            exit 2
-            ;;
-          *)
-            break
-            ;;
-        esac
-      done
-
+    flags = [
+      {
+        name = "topic";
+        short = "T";
+        default = cfg.ntfy.topic;
+        envVar = "AI_NOTIFY_TOPIC";
+        description = "Target ntfy topic";
+      }
+      {
+        name = "title";
+        short = "t";
+        description = "Notification title";
+      }
+      {
+        name = "priority";
+        short = "p";
+        description = "Priority (min|low|default|high|urgent|1..5)";
+        completion = [ "min" "low" "default" "high" "urgent" ];
+      }
+      {
+        name = "url";
+        short = "u";
+        description = "Click URL (e.g. artifact.jade.rip link)";
+      }
+    ];
+    arguments = [
+      {
+        name = "message";
+        description = "Notification message";
+        variadic = true;
+      }
+    ];
+    script = ''
       if [ "$#" -eq 0 ]; then
-        echo "ai-notify: message is required" >&2
-        exit 2
+        die "message is required" 2
       fi
-
-      msg="$*"
       args=(-fsS --max-time 10)
       [ -n "$title" ] && args+=(-H "Title: $title")
       [ -n "$priority" ] && args+=(-H "Priority: $priority")
       [ -n "$url" ] && args+=(-H "Click: $url")
-
-      curl "''${args[@]}" -d "$msg" ${lib.escapeShellArg cfg.ntfy.url}/"$topic" >/dev/null
+      curl "''${args[@]}" -d "$*" ${lib.escapeShellArg cfg.ntfy.url}/"$topic" >/dev/null
     '';
   };
 
-  aiDoctor = pkgs.writeShellApplication {
+  aiDoctor = pkgs.pog {
     name = "ai-doctor";
+    description = "Verify AI skills, hooks, tools, and work segregation for ${machine-name} (${cfg.profile})";
+    strict = true;
     runtimeInputs = [ pkgs.coreutils pkgs.curl pkgs.gnugrep pkgs.jq ]
       ++ lib.optional cfg.artifact.enable artifactCli;
-    text = ''
+    script = ''
       failures=0
-      ok() { printf 'ok    %s\n' "$1"; }
-      info() { printf 'info  %s\n' "$1"; }
-      warn() { printf 'warn  %s\n' "$1" >&2; }
-      fail() { printf 'FAIL  %s\n' "$1" >&2; failures=$((failures + 1)); }
+      ok() { green "ok    $1"; }
+      info() { blue "info  $1"; }
+      warn() { yellow "warn  $1" >&2; }
+      fail() { red "FAIL  $1" >&2; failures=$((failures + 1)); }
 
       echo "host: ${machine-name}"
       echo "profile: ${cfg.profile}"
@@ -240,8 +231,7 @@ let
       ''}
 
       if [ "$failures" -gt 0 ]; then
-        echo "ai-doctor: $failures check(s) failed" >&2
-        exit 1
+        die "$failures check(s) failed" 1
       fi
       ok "all checks passed"
     '';
