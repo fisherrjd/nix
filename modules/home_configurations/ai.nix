@@ -20,6 +20,7 @@ let
   # (skill/artifact/) so this public flake stays self-contained for CI builds.
   sharedSkills = {
     code-review = ../../ai/skills/shared/code-review;
+    nixup = ../../ai/skills/shared/nixup;
   };
   personalSkills = lib.optionalAttrs (cfg.profile == "personal") (
     {
