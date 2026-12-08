@@ -20,6 +20,7 @@ in
     ./modules/home_configurations/tmux.nix
     ./modules/home_configurations/jet.nix
     ./modules/home_configurations/packages.nix
+    ./modules/home_configurations/ai.nix
   ] ++ pkgs.lib.optional isLinux "${flake.inputs.vscode-server}/modules/vscode-server/home.nix";
 
   _module.args = {
