@@ -1,8 +1,8 @@
-# Consolidated AI harness, skill, guardrail, notification, and health-check module.
+# Consolidated AI harness, skill, guardrail, and health-check module.
 #
 # Segregates personal hosts (`airbook`, `neverland`, `eldo`) from `gjallar`
-# (`profile = "work"`), keeping personal artifact tokens, ntfy hooks, and
-# homelab skills completely off the work machine.
+# (`profile = "work"`), keeping personal artifact tokens and homelab skills
+# completely off the work machine.
 { config, lib, pkgs, flake, machine-name, ... }:
 let
   cfg = config.my.ai;
@@ -25,7 +25,6 @@ let
   };
   personalSkills = lib.optionalAttrs (cfg.profile == "personal") (
     {
-      ntfy = ../../ai/skills/personal/ntfy;
       homelab-ops = ../../ai/skills/personal/homelab-ops;
     }
     // lib.optionalAttrs cfg.artifact.enable {
@@ -66,93 +65,11 @@ let
     '';
   };
 
-  aiNotify = pkgs.pog {
-    name = "ai-notify";
-    description = "Send a push notification via ntfy (${cfg.ntfy.url})";
-    strict = true;
-    runtimeInputs = [ pkgs.curl pkgs.coreutils pkgs.gnused ];
-    flags = [
-      {
-        name = "topic";
-        short = "T";
-        envVar = "AI_NOTIFY_TOPIC";
-        description = "Target ntfy topic (defaults to ~/.config/ntfy/topic)";
-      }
-      {
-        name = "title";
-        short = "t";
-        description = "Notification title";
-      }
-      {
-        name = "priority";
-        short = "p";
-        description = "Priority (min|low|default|high|urgent|1..5)";
-        completion = [ "min" "low" "default" "high" "urgent" ];
-      }
-      {
-        name = "url";
-        short = "u";
-        description = "Click URL (e.g. artifact.jade.rip link)";
-      }
-    ];
-    arguments = [
-      {
-        name = "message";
-        description = "Notification message";
-        variadic = true;
-      }
-    ];
-    script = ''
-      if [ "$#" -eq 0 ]; then
-        die "message is required" 2
-      fi
-
-      read_first_line() {
-        local line=""
-        if [ -r "$1" ]; then
-          IFS= read -r line <"$1" || true
-          printf '%s' "$line" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'
-        fi
-      }
-
-      cfg_dir="''${XDG_CONFIG_HOME:-$HOME/.config}/ntfy"
-      if [ -z "$topic" ]; then
-        topic="$(read_first_line "$cfg_dir/topic")"
-      fi
-      if [ -z "$topic" ]; then
-        die "no ntfy topic: pass --topic, set AI_NOTIFY_TOPIC, or write $cfg_dir/topic" 2
-      fi
-
-      token="''${NTFY_TOKEN:-}"
-      if [ -z "$token" ]; then
-        token="$(read_first_line "$cfg_dir/token")"
-      fi
-
-      args=(-fsS --max-time 10)
-      [ -n "$title" ] && args+=(-H "Title: $title")
-      [ -n "$priority" ] && args+=(-H "Priority: $priority")
-      [ -n "$url" ] && args+=(-H "Click: $url")
-
-      auth_cfg=""
-      if [ -n "$token" ]; then
-        auth_cfg="$(umask 077 && mktemp)"
-        escaped="$(printf '%s' "$token" | sed 's/\\/\\\\/g; s/"/\\"/g')"
-        printf 'header = "Authorization: Bearer %s"\n' "$escaped" >"$auth_cfg"
-        args+=(-K "$auth_cfg")
-      fi
-
-      status=0
-      curl "''${args[@]}" -d "$*" ${lib.escapeShellArg cfg.ntfy.url}/"$topic" >/dev/null || status=$?
-      [ -n "$auth_cfg" ] && rm -f -- "$auth_cfg"
-      exit "$status"
-    '';
-  };
-
   aiDoctor = pkgs.pog {
     name = "ai-doctor";
     description = "Verify AI skills, hooks, tools, and work segregation for ${machine-name} (${cfg.profile})";
     strict = true;
-    runtimeInputs = [ pkgs.coreutils pkgs.curl pkgs.gnugrep pkgs.jq ]
+    runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.jq ]
       ++ lib.optional cfg.artifact.enable artifactCli;
     script = ''
       failures=0
@@ -195,7 +112,7 @@ let
       fi
 
       ${lib.optionalString (cfg.profile == "personal") ''
-      # 3. Personal checks: artifact + ntfy
+      # 3. Personal checks: artifact
       ${lib.optionalString cfg.artifact.enable ''
       token_file="$HOME/.config/artifact/token"
       if [ -n "''${ARTIFACT_TOKEN:-}" ]; then
@@ -217,37 +134,6 @@ let
         fail "artifact doctor failed (${cfg.artifact.url})"
       fi
       ''}
-      ${lib.optionalString cfg.ntfy.enable ''
-      ntfy_topic_file="$HOME/.config/ntfy/topic"
-      if [ -n "''${AI_NOTIFY_TOPIC:-}" ]; then
-        ok "AI_NOTIFY_TOPIC env var is set"
-      elif [ -s "$ntfy_topic_file" ]; then
-        perms="$(stat -c %a "$ntfy_topic_file" 2>/dev/null || stat -f %Lp "$ntfy_topic_file" 2>/dev/null || echo unknown)"
-        if [ "$perms" != "600" ] && [ "$perms" != "400" ]; then
-          warn "$ntfy_topic_file permissions are $perms (expected 600 or 400)"
-        else
-          ok "$ntfy_topic_file present (mode $perms)"
-        fi
-      else
-        fail "no ntfy topic at $ntfy_topic_file or AI_NOTIFY_TOPIC"
-      fi
-
-      ntfy_token_file="$HOME/.config/ntfy/token"
-      if [ -s "$ntfy_token_file" ]; then
-        perms="$(stat -c %a "$ntfy_token_file" 2>/dev/null || stat -f %Lp "$ntfy_token_file" 2>/dev/null || echo unknown)"
-        if [ "$perms" != "600" ] && [ "$perms" != "400" ]; then
-          warn "$ntfy_token_file permissions are $perms (expected 600 or 400)"
-        else
-          ok "$ntfy_token_file present (mode $perms)"
-        fi
-      fi
-
-      if curl -fsS --max-time 5 ${lib.escapeShellArg "${cfg.ntfy.url}/v1/health"} >/dev/null; then
-        ok "ntfy reachable (${cfg.ntfy.url})"
-      else
-        fail "ntfy unreachable (${cfg.ntfy.url})"
-      fi
-      ''}
       ''}
 
       ${lib.optionalString (cfg.profile == "work") ''
@@ -258,22 +144,10 @@ let
         ok "artifact binary absent"
       fi
 
-      if command -v ai-notify >/dev/null 2>&1; then
-        fail "ai-notify binary must not be present on work profile"
-      else
-        ok "ai-notify binary absent"
-      fi
-
       if [ -e "$HOME/.config/artifact/token" ] || [ -n "''${ARTIFACT_TOKEN:-}" ]; then
         fail "personal artifact token present on work host"
       else
         ok "no personal artifact token present"
-      fi
-
-      if [ -e "$HOME/.config/ntfy/topic" ] || [ -e "$HOME/.config/ntfy/token" ] || [ -n "''${AI_NOTIFY_TOPIC:-}" ] || [ -n "''${NTFY_TOKEN:-}" ]; then
-        fail "personal ntfy config present on work host"
-      else
-        ok "no personal ntfy config present"
       fi
 
       harness_dirs=(
@@ -281,7 +155,7 @@ let
       )
       personal_leaks=0
       for dir in "''${harness_dirs[@]}"; do
-        for skill in artifact ntfy homelab-ops; do
+        for skill in artifact homelab-ops; do
           if [ -e "$HOME/$dir/$skill" ] || [ -L "$HOME/$dir/$skill" ]; then
             fail "personal skill leaked into work harness: ~/$dir/$skill"
             personal_leaks=$((personal_leaks + 1))
@@ -338,32 +212,6 @@ in
       };
     };
 
-    ntfy = {
-      enable = lib.mkOption {
-        type = lib.types.bool;
-        default = cfg.profile == "personal";
-        description = "Install ai-notify and the ntfy skill (disabled on work hosts).";
-      };
-
-      url = lib.mkOption {
-        type = lib.types.str;
-        default = "https://ntfy.jade.rip";
-        description = "Base URL of the ntfy server.";
-      };
-
-      topicFile = lib.mkOption {
-        type = lib.types.nullOr lib.types.path;
-        default = null;
-        description = "Optional out-of-store path (e.g. agenix secret) symlinked to ~/.config/ntfy/topic.";
-      };
-
-      tokenFile = lib.mkOption {
-        type = lib.types.nullOr lib.types.path;
-        default = null;
-        description = "Optional out-of-store path (e.g. agenix secret) symlinked to ~/.config/ntfy/token.";
-      };
-    };
-
     extraSkills = lib.mkOption {
       type = lib.types.attrsOf lib.types.path;
       default = { };
@@ -384,7 +232,6 @@ in
       (lib.optional (isLinux || cfg.profile == "work") pkgs.pi-coding-agent)
       (lib.optional (cfg.profile == "work") pkgs.opencode)
       (lib.optional cfg.artifact.enable artifactCli)
-      (lib.optional cfg.ntfy.enable aiNotify)
     ];
 
     home.file = skillLinks // {
@@ -399,7 +246,7 @@ in
           fpath="$(printf '%s' "$payload" | ${pkgs.jq}/bin/jq -r '.tool_input.file_path // .tool_input.path // empty' 2>/dev/null || true)"
 
           case "$fpath" in
-            */.ssh/id_*|*/.config/artifact/token|*/.config/ntfy/*)
+            */.ssh/id_*|*/.config/artifact/token)
               echo "ai-guard: blocked access to sensitive credential path: $fpath" >&2
               exit 2
               ;;
@@ -407,7 +254,7 @@ in
 
           if [ -n "$cmd" ]; then
             case "$cmd" in
-              *".ssh/id_"*|*".config/artifact/token"*|*".config/ntfy/"*)
+              *".ssh/id_"*|*".config/artifact/token"*)
                 echo "ai-guard: blocked command referencing credential path" >&2
                 exit 2
                 ;;
@@ -434,31 +281,16 @@ in
       };
     };
 
-    xdg.configFile =
-      (lib.optionalAttrs cfg.artifact.enable (
-        {
-          "artifact/url".text = "${cfg.artifact.url}\n";
-        }
-        // lib.optionalAttrs (cfg.artifact.tokenFile != null) {
-          "artifact/token" = {
-            source = config.lib.file.mkOutOfStoreSymlink cfg.artifact.tokenFile;
-            force = true;
-          };
-        }
-      ))
-      // (lib.optionalAttrs cfg.ntfy.enable (
-        (lib.optionalAttrs (cfg.ntfy.topicFile != null) {
-          "ntfy/topic" = {
-            source = config.lib.file.mkOutOfStoreSymlink cfg.ntfy.topicFile;
-            force = true;
-          };
-        })
-        // (lib.optionalAttrs (cfg.ntfy.tokenFile != null) {
-          "ntfy/token" = {
-            source = config.lib.file.mkOutOfStoreSymlink cfg.ntfy.tokenFile;
-            force = true;
-          };
-        })
-      ));
+    xdg.configFile = lib.optionalAttrs cfg.artifact.enable (
+      {
+        "artifact/url".text = "${cfg.artifact.url}\n";
+      }
+      // lib.optionalAttrs (cfg.artifact.tokenFile != null) {
+        "artifact/token" = {
+          source = config.lib.file.mkOutOfStoreSymlink cfg.artifact.tokenFile;
+          force = true;
+        };
+      }
+    );
   };
 }
