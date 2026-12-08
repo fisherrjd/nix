@@ -2,7 +2,6 @@
 let
   inherit (pkgs.hax) isLinux;
   isWork = machine-name == "gjallar";
-  isAirbook = machine-name == "airbook";
   jacobi = flake.inputs.jacobi.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in
 {
@@ -18,12 +17,7 @@ in
         bzip2
         cacert
         caddy
-        jacobi.ccusage
         coreutils-full
-        claude-code-latest
-        antigravity-cli-latest
-        claude-agent-acp
-        jacobi.kimi-code
         curl
         diffutils
         doggo
@@ -69,7 +63,6 @@ in
         nixpkgs-fmt
         nixpkgs-review
         prettier
-        omp
         openssh
         p7zip
         patch
@@ -91,7 +84,6 @@ in
         vale
         watch
         wget
-        wisp
         which
         xh
         yank
@@ -105,7 +97,6 @@ in
             colmena_pog_scripts
             gnutar
             ntfy-sh
-            pi-coding-agent
             procps
           ]
         )
@@ -115,8 +106,6 @@ in
         (lib.optionals isWork [
           awscli2
           ssm-session-manager-plugin
-          opencode
-          pi-coding-agent
           glab
         ])
       ];
