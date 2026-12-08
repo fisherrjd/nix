@@ -13,7 +13,6 @@ let
     agents = [ ".agents/skills" ];
     antigravity = [ ".gemini/antigravity-cli/skills" ".gemini/config/skills" ];
     gemini = [ ".gemini/skills" ];
-    opencode = [ ".config/opencode/skills" ];
     cursor = [ ".cursor/skills" ];
   };
 
@@ -225,9 +224,7 @@ in
       pkgs.claude-agent-acp
       jacobi.kimi-code
       jacobi.ccusage
-      pkgs.wisp
       aiDoctor
-      (lib.optional (cfg.profile == "work") pkgs.opencode)
       (lib.optional cfg.artifact.enable artifactCli)
     ];
 

@@ -20,12 +20,6 @@
     };
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     skribbl.url = "github:fisherrjd/skribbl";
-    # To test unpushed wisp changes, point this at a checkout
-    # (git+file:///path/to/wisp) and `nix flake update wisp`.
-    wisp = {
-      url = "github:fisherrjd/wisp";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     vscode-server.url = "github:msteen/nixos-vscode-server";
     agenix = {
       url = "github:ryantm/agenix";
