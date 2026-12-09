@@ -235,11 +235,11 @@
         "vscode-server": "vscode-server"
       },
       "locked": {
-        "lastModified": 1796817186,
-        "narHash": "sha256-KCAk1cnCyG8iMUbR9t1LxD1XbXMyS0VRDg8A2qF/Su4=",
+        "lastModified": 1796853947,
+        "narHash": "sha256-Vlsa++8gU1XZZjj9TgMfWlt66pFZMJSfIdTbswYWNhQ=",
         "owner": "jpetrucciani",
         "repo": "nix",
-        "rev": "ca6f06641f54a8b859c3610b1a8f60e18a1bc612",
+        "rev": "e93467c32c2ddc0475371abffe91330eb3ad5474",
         "type": "github"
       },
       "original": {
