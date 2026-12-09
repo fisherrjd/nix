@@ -29,18 +29,25 @@ Options for `publish`:
 | `--title TITLE` | Name shown in the user's index. Defaults to the page's `<title>`. |
 | `--public` | Anyone with the link can read it, no sign-in. Only when the user asks for a shareable or public link. |
 | `--private` | Put a public page back behind sign-in (also revokes previously issued page data tokens). |
+| `--pin` / `--unpin` | Exempt (or un-exempt) an artifact from automatic 7-day archiving. |
 
 To change a page you already published, edit the file and publish again with
-the same `--id`. The URL stays the same, and so do the title and visibility
+the same `--id`. Each distinct upload keeps a new snapshot (`v1`, `v2`, …),
+while the URL stays the same, and so do the title, visibility, and pin state
 unless you pass the options again. Do not create a second artifact for a revision.
+
+Unpinned artifacts (private or public) not viewed for 7 days are soft-deleted into
+Archived and can be restored without losing versions or data.
 
 ## Other commands
 
 ```sh
-sh <this-skill-dir>/artifact.sh update <id> [--title T] [--public|--private]  # change metadata without re-uploading
-sh <this-skill-dir>/artifact.sh list          # JSON: id, title, public, updated, url
-sh <this-skill-dir>/artifact.sh get <id>      # print the page's current HTML
-sh <this-skill-dir>/artifact.sh delete <id>   # permanent; only when the user asks
+sh <this-skill-dir>/artifact.sh update <id> [--title T] [--public|--private] [--pin|--unpin]  # change metadata without re-uploading
+sh <this-skill-dir>/artifact.sh list [--all]   # JSON: id, title, public, pinned, version, updated, url
+sh <this-skill-dir>/artifact.sh get <id> [--version N]  # print the page's HTML (latest or version N)
+sh <this-skill-dir>/artifact.sh versions <id>  # JSON: version history
+sh <this-skill-dir>/artifact.sh restore <id> [N]  # unarchive, or promote version N to latest
+sh <this-skill-dir>/artifact.sh delete <id> [--purge]  # soft-delete (archive), or permanent with --purge
 sh <this-skill-dir>/artifact.sh register      # register this Tailscale device and save a token
 sh <this-skill-dir>/artifact.sh doctor        # verify curl, connectivity, and token
 ```

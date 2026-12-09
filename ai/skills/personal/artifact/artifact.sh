@@ -1,11 +1,13 @@
 #!/bin/sh
 # Publish HTML pages to a self-hosted artifact service. Needs only sh + curl.
 #
-#   artifact.sh publish <file.html | -> [--id ID] [--title TITLE] [--public | --private]
-#   artifact.sh update  <id> [--title TITLE] [--public | --private]
-#   artifact.sh list
-#   artifact.sh get     <id>
-#   artifact.sh delete  <id>
+#   artifact.sh publish <file.html | -> [--id ID] [--title TITLE] [--public | --private] [--pin | --unpin]
+#   artifact.sh update  <id> [--title TITLE] [--public | --private] [--pin | --unpin]
+#   artifact.sh list    [--all]
+#   artifact.sh get     <id> [--version N]
+#   artifact.sh versions <id>
+#   artifact.sh restore <id> [version]
+#   artifact.sh delete  <id> [--purge]
 #   artifact.sh data list   <id> <collection>
 #   artifact.sh data get    <id> <collection> <key>
 #   artifact.sh data set    <id> <collection> <key> <file.json | ->
@@ -28,7 +30,7 @@ die() {
 }
 
 usage() {
-  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' >&2
+  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -150,13 +152,15 @@ cmd="${1:-}"
 
 case "$cmd" in
   publish)
-    file="" id="" title="" public=""
+    file="" id="" title="" public="" pinned=""
     while [ $# -gt 0 ]; do
       case "$1" in
         --id) id="${2:?--id needs a value}"; shift 2 ;;
         --title) title="${2:?--title needs a value}"; shift 2 ;;
         --public) public=true; shift ;;
         --private) public=false; shift ;;
+        --pin) pinned=true; shift ;;
+        --unpin) pinned=false; shift ;;
         -) [ -z "$file" ] || die "only one file can be published"; file="-"; shift ;;
         -*) die "unknown option $1" ;;
         *) [ -z "$file" ] || die "only one file can be published"; file="$1"; shift ;;
@@ -168,6 +172,7 @@ case "$cmd" in
     query=""
     [ -z "$title" ] || query=$(add_query "$query" title "$title")
     [ -z "$public" ] || query=$(add_query "$query" public "$public")
+    [ -z "$pinned" ] || query=$(add_query "$query" pinned "$pinned")
 
     if [ -n "$id" ]; then
       check_seg "id" "$id"
@@ -184,33 +189,78 @@ case "$cmd" in
     [ -n "$id" ] || usage
     shift
     check_seg "id" "$id"
-    title="" public=""
+    title="" public="" pinned=""
     while [ $# -gt 0 ]; do
       case "$1" in
         --title) title="${2:?--title needs a value}"; shift 2 ;;
         --public) public=true; shift ;;
         --private) public=false; shift ;;
+        --pin) pinned=true; shift ;;
+        --unpin) pinned=false; shift ;;
         *) die "unknown option $1" ;;
       esac
     done
     query=""
     [ -z "$title" ] || query=$(add_query "$query" title "$title")
     [ -z "$public" ] || query=$(add_query "$query" public "$public")
-    [ -n "$query" ] || die "update requires --title, --public, or --private"
+    [ -z "$pinned" ] || query=$(add_query "$query" pinned "$pinned")
+    [ -n "$query" ] || die "update requires --title, --public, --private, --pin, or --unpin"
     call_to_file PATCH "/api/artifacts/$id$query"
     cat "$body_file"
     sed -n 's/.*"url":"\([^"]*\)".*/\1/p' "$body_file"
     ;;
-  list) call GET /api/artifacts ;;
+  list)
+    query=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --all) query="?all=true"; shift ;;
+        *) die "unknown option $1" ;;
+      esac
+    done
+    call GET "/api/artifacts$query"
+    ;;
   get)
-    id="${1:?usage: artifact.sh get <id>}"
+    id="${1:?usage: artifact.sh get <id> [--version N]}"
+    shift
     check_seg "id" "$id"
-    call GET "/api/artifacts/$id"
+    version=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --version) version="${2:?--version needs a value}"; shift 2 ;;
+        *) die "unknown option $1" ;;
+      esac
+    done
+    query=""
+    [ -z "$version" ] || query=$(add_query "$query" v "$version")
+    call GET "/api/artifacts/$id$query"
+    ;;
+  versions)
+    id="${1:?usage: artifact.sh versions <id>}"
+    check_seg "id" "$id"
+    call GET "/api/artifacts/$id/versions"
+    ;;
+  restore)
+    id="${1:?usage: artifact.sh restore <id> [version]}"
+    check_seg "id" "$id"
+    version="${2:-}"
+    query=""
+    [ -z "$version" ] || query=$(add_query "$query" v "$version")
+    call_to_file POST "/api/artifacts/$id/restore$query"
+    cat "$body_file"
+    sed -n 's/.*"url":"\([^"]*\)".*/\1/p' "$body_file"
     ;;
   delete)
-    id="${1:?usage: artifact.sh delete <id>}"
+    id="${1:?usage: artifact.sh delete <id> [--purge]}"
+    shift
     check_seg "id" "$id"
-    call DELETE "/api/artifacts/$id"
+    query=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --purge) query="?purge=true"; shift ;;
+        *) die "unknown option $1" ;;
+      esac
+    done
+    call DELETE "/api/artifacts/$id$query"
     ;;
   data)
     op="${1:-}" id="${2:-}" coll="${3:-}" key="${4:-}"
