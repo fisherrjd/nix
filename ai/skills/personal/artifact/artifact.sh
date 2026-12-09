@@ -10,10 +10,12 @@
 #   artifact.sh data get    <id> <collection> <key>
 #   artifact.sh data set    <id> <collection> <key> <file.json | ->
 #   artifact.sh data delete <id> <collection> <key>
+#   artifact.sh register [tailnet-url]
 #   artifact.sh doctor
 #
-# Config: ARTIFACT_URL (or ~/.config/artifact/url, default https://artifact.jade.rip)
-# and ARTIFACT_TOKEN (or the first line of ~/.config/artifact/token).
+# Config: ARTIFACT_URL (or ~/.config/artifact/url, default https://artifact.jade.rip),
+# ARTIFACT_REGISTER_URL (default http://artifact), and ARTIFACT_TOKEN (or the first
+# line of ~/.config/artifact/token).
 set -eu
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/artifact"
@@ -130,6 +132,19 @@ add_query() {
   printf '%s%s%s=%s' "$q" "$sep" "$k" "$(urlencode "$v")"
 }
 
+run_doctor() {
+  command -v curl >/dev/null 2>&1 || die "curl not found in PATH"
+  init_tmp
+  err_file="$tmpdir/err"
+  health_status=$(curl -sS -o /dev/null -w '%{http_code}' "$base/healthz" 2>"$err_file") || {
+    err=$(tr '\n' ' ' <"$err_file")
+    die "could not reach $base/healthz${err:+ ($err)}"
+  }
+  [ "$health_status" = "200" ] || die "$base/healthz returned HTTP $health_status"
+  call_to_file GET /api/artifacts
+  echo "ok: reachable and authenticated at $base"
+}
+
 cmd="${1:-}"
 [ $# -gt 0 ] && shift
 
@@ -223,17 +238,31 @@ case "$cmd" in
       *) usage ;;
     esac
     ;;
-  doctor)
+  register)
     command -v curl >/dev/null 2>&1 || die "curl not found in PATH"
+    reg_base="${1:-${ARTIFACT_REGISTER_URL:-http://artifact}}"
+    reg_base="${reg_base%/}"
     init_tmp
+    body_file="$tmpdir/body"
     err_file="$tmpdir/err"
-    health_status=$(curl -sS -o /dev/null -w '%{http_code}' "$base/healthz" 2>"$err_file") || {
+    status=$(curl -sS -X POST -o "$body_file" -w '%{http_code}' "$reg_base/register" 2>"$err_file") || {
       err=$(tr '\n' ' ' <"$err_file")
-      die "could not reach $base/healthz${err:+ ($err)}"
+      die "could not reach $reg_base/register${err:+ ($err)}"
     }
-    [ "$health_status" = "200" ] || die "$base/healthz returned HTTP $health_status"
-    call_to_file GET /api/artifacts
-    echo "ok: reachable and authenticated at $base"
+    if [ "$status" -ge 400 ]; then
+      die "POST /register failed (HTTP $status): $(cat "$body_file")"
+    fi
+    new_token=$(sed -n 's/.*"token":"\([^"]*\)".*/\1/p' "$body_file")
+    [ -n "$new_token" ] || die "register response did not include a token: $(cat "$body_file")"
+    device=$(sed -n 's/.*"device":"\([^"]*\)".*/\1/p' "$body_file")
+    mkdir -p "$config_dir"
+    (umask 077 && printf '%s\n' "$new_token" >"$token_file")
+    token="$new_token"
+    echo "registered device ${device:-unknown}; saved token to $token_file"
+    run_doctor
+    ;;
+  doctor)
+    run_doctor
     ;;
   *) usage ;;
 esac

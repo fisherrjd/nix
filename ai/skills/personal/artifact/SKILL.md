@@ -41,6 +41,7 @@ sh <this-skill-dir>/artifact.sh update <id> [--title T] [--public|--private]  # 
 sh <this-skill-dir>/artifact.sh list          # JSON: id, title, public, updated, url
 sh <this-skill-dir>/artifact.sh get <id>      # print the page's current HTML
 sh <this-skill-dir>/artifact.sh delete <id>   # permanent; only when the user asks
+sh <this-skill-dir>/artifact.sh register      # register this Tailscale device and save a token
 sh <this-skill-dir>/artifact.sh doctor        # verify curl, connectivity, and token
 ```
 
@@ -94,9 +95,10 @@ const stop = db.watch("tasks", (docs) => render(docs));  // now, then on every c
 
 The script needs `sh` and `curl`, plus a token in `ARTIFACT_TOKEN` or on the
 first line of `~/.config/artifact/token`. `ARTIFACT_URL` (or
-`~/.config/artifact/url`) overrides the host.
+`~/.config/artifact/url`) overrides the host, and `ARTIFACT_REGISTER_URL`
+(default `http://artifact`) overrides the Tailscale registration endpoint.
 
-- `no token`: ask the user to provide the token; do not look for it elsewhere.
+- `no token`: on a Tailscale device, run `sh <this-skill-dir>/artifact.sh register` to mint and save a per-device token; otherwise ask the user to provide the token (do not look for it elsewhere).
 - `HTTP 401`: the token is wrong. Tell the user.
 - `could not reach`: the service is down or the machine is offline. Tell the
   user and keep the HTML file so it can be published later.
