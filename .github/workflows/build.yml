@@ -16,6 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            extra-substituters = https://cache.g7c.us https://fisherrjd.cachix.org
+            extra-trusted-public-keys = cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY= fisherrjd.cachix.org-1:21bdYeKCoWN19OGUDTGU41o60gnEsLHY5+tIpEq7w+A=
       - run: nix run nixpkgs#nixpkgs-fmt -- --check .
       - run: nix run nixpkgs#statix -- check .
   build:
@@ -43,6 +47,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            extra-substituters = https://cache.g7c.us https://fisherrjd.cachix.org
+            extra-trusted-public-keys = cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY= fisherrjd.cachix.org-1:21bdYeKCoWN19OGUDTGU41o60gnEsLHY5+tIpEq7w+A=
       - uses: cachix/cachix-action@v17
         with:
           name: fisherrjd
@@ -71,26 +79,26 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-jix-${{ matrix.attrs.config_name }}-
             ${{ runner.os }}-jix-
-      # g7c goes on the command line: `cachix use` writes `substituters =` to the user nix.conf,
-      # which replaces any extra-substituters set earlier in /etc/nix/nix.conf
+      # install-nix-action sets /etc/nix/nix.conf for nix-daemon/jix; CLI flags ensure both
+      # caches survive cachix/cachix-action's NIX_USER_CONF_FILES override for nix
       - name: Build ${{ matrix.attrs.config_name }} with jix (fallback to nix)
         env:
           JIX_CACHE_DIR: ${{ runner.temp }}/jix-cache
           NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
         run: |
           set -euo pipefail
-          g7c_url="https://cache.g7c.us"
-          g7c_key="cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY="
+          extra_subs="https://cache.g7c.us https://fisherrjd.cachix.org"
+          extra_keys="cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY= fisherrjd.cachix.org-1:21bdYeKCoWN19OGUDTGU41o60gnEsLHY5+tIpEq7w+A="
 
           jix_out="$(nix build --no-link --print-out-paths \
-            --extra-substituters "$g7c_url" \
-            --extra-trusted-public-keys "$g7c_key" \
+            --extra-substituters "$extra_subs" \
+            --extra-trusted-public-keys "$extra_keys" \
             ".#jacobi.legacyPackages.${{ matrix.attrs.system }}.jix-static" || true)"
 
           if [[ -n "$jix_out" && -x "$jix_out/bin/jix" ]]; then
             if "$jix_out/bin/jix" --show-trace build --no-link --no-write-lock-file --cache --stats \
-              --option extra-substituters "$g7c_url" \
-              --option extra-trusted-public-keys "$g7c_key" \
+              --option extra-substituters "$extra_subs" \
+              --option extra-trusted-public-keys "$extra_keys" \
               ${{ matrix.attrs.cmd }}; then
               exit 0
             fi
@@ -100,5 +108,5 @@ jobs:
           fi
 
           nix --show-trace build --no-link ${{ matrix.attrs.cmd }} \
-            --extra-substituters "$g7c_url" \
-            --extra-trusted-public-keys "$g7c_key"
+            --extra-substituters "$extra_subs" \
+            --extra-trusted-public-keys "$extra_keys"

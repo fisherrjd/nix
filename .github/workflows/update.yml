@@ -14,8 +14,8 @@ jobs:
       - uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
-            extra-substituters = https://cache.g7c.us
-            extra-trusted-public-keys = cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY=
+            extra-substituters = https://cache.g7c.us https://fisherrjd.cachix.org
+            extra-trusted-public-keys = cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY= fisherrjd.cachix.org-1:21bdYeKCoWN19OGUDTGU41o60gnEsLHY5+tIpEq7w+A=
       - name: Update flake.lock with jix (fallback to nix)
         env:
           GITHUB_TOKEN: ${{ github.token }}
