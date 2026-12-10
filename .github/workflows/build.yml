@@ -5,26 +5,41 @@ on:
     branches:
       - main
   pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   lint:
     name: lint (nixpkgs-fmt + statix)
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            extra-substituters = https://cache.g7c.us https://fisherrjd.cachix.org
+            extra-trusted-public-keys = cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY= fisherrjd.cachix.org-1:21bdYeKCoWN19OGUDTGU41o60gnEsLHY5+tIpEq7w+A=
       - run: nix run nixpkgs#nixpkgs-fmt -- --check .
       - run: nix run nixpkgs#statix -- check .
   build:
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         attrs:
           - os: ubuntu-24.04
+            system: x86_64-linux
             config_name: eldo
             cmd: .#nixosConfigurations.eldo.config.system.build.toplevel
           - os: macos-15
+            system: aarch64-darwin
             config_name: airbook
             cmd: .#darwinConfigurations.airbook.system
+          - os: macos-15
+            system: aarch64-darwin
+            config_name: gjallar
+            cmd: .#darwinConfigurations.gjallar.system
 
     # Updated job name to use the config_name and os
     name: nix (${{ matrix.attrs.config_name }} on ${{ matrix.attrs.os }}) # <-- Updated name format
@@ -32,6 +47,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            extra-substituters = https://cache.g7c.us https://fisherrjd.cachix.org
+            extra-trusted-public-keys = cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY= fisherrjd.cachix.org-1:21bdYeKCoWN19OGUDTGU41o60gnEsLHY5+tIpEq7w+A=
       - uses: cachix/cachix-action@v17
         with:
           name: fisherrjd
@@ -52,9 +71,42 @@ jobs:
         env:
           TOKEN: ${{ steps.factory-token.outputs.token }}
         run: git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf ssh://git@github.com/
-      # g7c goes on the command line: `cachix use` writes `substituters =` to the user nix.conf,
-      # which replaces any extra-substituters set earlier in /etc/nix/nix.conf
-      - run: >-
-          nix --show-trace build ${{ matrix.attrs.cmd }}
-          --extra-substituters https://cache.g7c.us
-          --extra-trusted-public-keys cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY=
+      - name: Cache jix L1.5 bytecode cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ runner.temp }}/jix-cache
+          key: ${{ runner.os }}-jix-${{ matrix.attrs.config_name }}-${{ hashFiles('flake.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-jix-${{ matrix.attrs.config_name }}-
+            ${{ runner.os }}-jix-
+      # install-nix-action sets /etc/nix/nix.conf for nix-daemon/jix; CLI flags ensure both
+      # caches survive cachix/cachix-action's NIX_USER_CONF_FILES override for nix
+      - name: Build ${{ matrix.attrs.config_name }} with jix (fallback to nix)
+        env:
+          JIX_CACHE_DIR: ${{ runner.temp }}/jix-cache
+          NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
+        run: |
+          set -euo pipefail
+          extra_subs="https://cache.g7c.us https://fisherrjd.cachix.org"
+          extra_keys="cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY= fisherrjd.cachix.org-1:21bdYeKCoWN19OGUDTGU41o60gnEsLHY5+tIpEq7w+A="
+
+          jix_out="$(nix build --no-link --print-out-paths \
+            --extra-substituters "$extra_subs" \
+            --extra-trusted-public-keys "$extra_keys" \
+            ".#jacobi.legacyPackages.${{ matrix.attrs.system }}.jix-static" || true)"
+
+          if [[ -n "$jix_out" && -x "$jix_out/bin/jix" ]]; then
+            if "$jix_out/bin/jix" --show-trace build --no-link --no-write-lock-file --cache --stats \
+              --option extra-substituters "$extra_subs" \
+              --option extra-trusted-public-keys "$extra_keys" \
+              ${{ matrix.attrs.cmd }}; then
+              exit 0
+            fi
+            echo "::warning::jix build failed for ${{ matrix.attrs.config_name }}; falling back to nix build"
+          else
+            echo "::warning::could not bootstrap jix-static; falling back to nix build"
+          fi
+
+          nix --show-trace build --no-link ${{ matrix.attrs.cmd }} \
+            --extra-substituters "$extra_subs" \
+            --extra-trusted-public-keys "$extra_keys"
