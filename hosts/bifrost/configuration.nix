@@ -37,12 +37,6 @@ in
   environment.variables = {
     NIX_HOST = hostname;
   };
-  deployment = {
-    targetHost = hostname;
-    targetUser = username;
-    buildOnTarget = false;
-    tags = [ "nixos" "server" "cloud" ];
-  };
   networking = {
     hostName = hostname;
     firewall.enable = true;

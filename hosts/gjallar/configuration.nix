@@ -25,13 +25,6 @@ in
     };
     darwinConfig = configPath;
   };
-  deployment = {
-    targetHost = hostname;
-    targetUser = username;
-    buildOnTarget = true;
-    allowLocalDeployment = true;
-    tags = [ "darwin" "work" ];
-  };
 
   networking = {
     hostName = hostname;

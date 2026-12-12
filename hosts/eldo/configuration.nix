@@ -122,13 +122,6 @@ in
   environment.variables = {
     NIX_HOST = hostname;
   };
-  deployment = {
-    targetHost = hostname;
-    targetUser = username;
-    buildOnTarget = true;
-    allowLocalDeployment = true;
-    tags = [ "nixos" "server" "homelab" ];
-  };
 
   home-manager.users.jade = common.jade;
 

@@ -14,13 +14,6 @@ in
   environment.variables = {
     NIX_HOST = hostname;
   };
-  deployment = {
-    targetHost = hostname;
-    targetUser = username;
-    buildOnTarget = false;
-    allowLocalDeployment = true;
-    tags = [ "nixos" "local" ];
-  };
   wsl = {
     enable = true;
     defaultUser = "jade";
