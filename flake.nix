@@ -35,7 +35,6 @@
       inherit (self.inputs.nixpkgs) lib;
       # single source of truth for host names; hms.nix builds `hmx.<host>` from the same list
       inherit (import ./hosts/constants.nix) machines;
-      fleet = import ./fleet.nix;
       forAllSystems = lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ];
       legacyPackages = forAllSystems
         (system: import ./. { flake = self; inherit system; });
@@ -55,8 +54,7 @@
             self.inputs.agenix.nixosModules.default
             self.inputs.home-manager.nixosModules.default
             hmGlobalPkgs
-            ./modules/deployment.nix
-            { deployment = fleet.${name} or { }; }
+            ./fleet.nix
             ./hosts/${name}/configuration.nix
           ];
         });
@@ -71,8 +69,7 @@
             ./hosts/common_darwin.nix
             "${self.inputs.jacobi}/hosts/modules/darwin/llama-server.nix"
             ./modules/darwin/splash.nix
-            ./modules/deployment.nix
-            { deployment = fleet.${name} or { }; }
+            ./fleet.nix
             ./hosts/${name}/configuration.nix
           ] ++ lib.optionals (name == "gjallar") [
             self.inputs.skribbl.darwinModules.default
