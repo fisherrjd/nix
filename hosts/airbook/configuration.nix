@@ -17,6 +17,13 @@ in
     NIXDARWIN_CONFIG = configPath;
   };
   environment.darwinConfig = configPath;
+  deployment = {
+    targetHost = hostname;
+    targetUser = username;
+    buildOnTarget = true;
+    allowLocalDeployment = true;
+    tags = [ "darwin" "personal" ];
+  };
 
   users.users.jade = {
     name = username;

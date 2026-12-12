@@ -69,7 +69,7 @@ Concept: specialArgs as the single source of host identity. ~30 min, after item 
 ### 4. `flake-compat.nix` borrows jacobi's flake-compat
 
 `lock.nodes.flake-compat` is jacobi's transitive input, not yours. Your own inputs get suffixed lock node names
-(your nixpkgs is node `nixpkgs_10`). If cobi drops flake-compat, `default.nix` and colmena break.
+(your nixpkgs is node `nixpkgs_10`). If cobi drops flake-compat, `default.nix` breaks.
 
 Fix: add input `flake-compat = { url = "github:edolstra/flake-compat"; flake = false; };` and read
 `lock.nodes.${lock.nodes.root.inputs.flake-compat}.locked`.
@@ -121,12 +121,6 @@ Typos become eval errors.
 
 `modules/home_configurations/starship.nix` only works on bifrost because NixOS also happens to have
 `programs.starship.settings`. Either put bifrost on HM (after item 2) or keep a NixOS-specific starship module.
-
-### 12. colmena/hive.nix duplicates bifrost's module list
-
-It re-lists agenix plus the bifrost config, separately from `nixosConfigurations.bifrost`. Options: have colmena
-read the flake output, or replace colmena with
-`nixos-rebuild switch --flake .#bifrost --target-host bifrost --sudo`.
 
 ## Separate (not flake cohesion)
 

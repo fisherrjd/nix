@@ -93,8 +93,6 @@ in
         # Packages for only Linux
         (
           lib.optionals isLinux [
-            colmena
-            colmena_pog_scripts
             gnutar
             ntfy-sh
             procps
