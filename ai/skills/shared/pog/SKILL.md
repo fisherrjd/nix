@@ -222,6 +222,5 @@ script for machines without Nix. Only relevant when distributing off-machine.
 
 - `mods/pog/refresh.nix`: a pog builder used as an overlay (`final.pog`), with value flags,
   `envVar` defaults and a long script body. It generates the nightly package refresh scripts.
-- `mods/pog/colmena.nix`: another overlay-level pog wrapper.
 - `modules/home_configurations/ai.nix` (`aiDoctor`): a small `strict = true` pog script built
   inside a home-manager module, using pog's `green` / `red` / `die` helpers.

@@ -4,7 +4,6 @@
   (import ./packages)
 
   # Jade's Pogs
-  (import ./mods/pog/colmena.nix)
   (import ./mods/pog/refresh.nix)
 
 ]

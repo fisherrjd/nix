@@ -8,8 +8,6 @@ A collection of handy pog scripts for Docker, Kubernetes, AWS, and more.
 
 ## 🛠 Jade's Pogs
 
-### - `colmena_pog_scripts`
-
 ### - `refresh_pog_scripts`
 
 Package updaters. Each rewrites the version and hashes inline in the package's `.nix`
