@@ -24,7 +24,7 @@ let
   };
 in
 {
-  inherit (constants) pubkeys logins;
+  inherit (constants) pubkeys logins hosts;
   inherit jade nix-darwin pkgs;
 
   nix = {

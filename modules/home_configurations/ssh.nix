@@ -8,6 +8,7 @@ let
     XAuthLocation /opt/X11/bin/xauth
   '';
 
+  inherit (import ../../hosts/constants.nix) hosts;
   fleet = import ../../fleet.nix;
   fleetHosts = pkgs.lib.concatStringsSep " " (
     pkgs.lib.filter (h: h != null) (
@@ -86,7 +87,7 @@ in
         IdentitiesOnly yes
 
       Host gjallar
-        HostName 192.168.50.197
+        HostName ${hosts.gjallar.localIp}
         User jadfis
         PasswordAuthentication no
         IdentitiesOnly yes

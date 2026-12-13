@@ -1,34 +1,37 @@
 # Top-level `flake.fleet` metadata for `jix fleet` (NixOS + nix-darwin).
 # targetHost uses Tailscale IPs; buildOnTarget auto-defaults to true cross-OS.
+let
+  inherit (import ./hosts/constants.nix) hosts;
+in
 {
   defaults.targetUser = "jade";
 
   bifrost = {
-    targetHost = "100.75.141.86";
+    targetHost = hosts.bifrost.tailscaleIp;
     tags = [ "nixos" "server" "cloud" ];
   };
 
   eldo = {
-    targetHost = "100.66.184.28";
+    targetHost = hosts.eldo.tailscaleIp;
     buildOnTarget = true;
     allowLocalDeployment = true;
     tags = [ "nixos" "server" "homelab" ];
   };
 
   neverland = {
-    targetHost = "100.95.169.74";
+    targetHost = hosts.neverland.tailscaleIp;
     allowLocalDeployment = true;
     tags = [ "nixos" "local" ];
   };
 
   airbook = {
-    targetHost = "100.96.151.114";
+    targetHost = hosts.airbook.tailscaleIp;
     allowLocalDeployment = true;
     tags = [ "darwin" "personal" ];
   };
 
   gjallar = {
-    targetHost = "100.114.43.15";
+    targetHost = hosts.gjallar.tailscaleIp;
     targetUser = "jadfis";
     allowLocalDeployment = true;
     tags = [ "darwin" "work" ];
