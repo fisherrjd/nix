@@ -32,22 +32,15 @@ let
   # Reverse proxy behind Google login.
   private = to: "authorize with friends_only\n" + proxy to;
 
-  # Behind Google login, except an exact list of paths that authenticate
-  # themselves. `route` keeps the two handlers in written order, so the open
-  # paths are matched first and everything else falls through to `authorize`.
-  privateExcept = { to, method, paths }: ''
-    @open {
-      method ${method}
-      path ${lib.concatStringsSep " " paths}
-    }
-    route {
-      handle @open {
-        reverse_proxy ${to}
-      }
-      handle {
-        authorize with friends_only
-        reverse_proxy ${to}
-      }
+  # Shared edge defaults applied to every site: compression + safe security headers.
+  # Deliberately omits CSP / X-Frame-Options so artifact.jade.rip, grafana, and previews work cleanly.
+  edgeDefaults = ''
+    encode zstd gzip
+    header {
+      Strict-Transport-Security "max-age=31536000; includeSubDomains"
+      X-Content-Type-Options "nosniff"
+      Referrer-Policy "strict-origin-when-cross-origin"
+      -Server
     }
   '';
 
@@ -75,10 +68,7 @@ let
     '';
 
     "ntfy.jade.rip" = proxy "eldo:8081"; # push notifications
-    "chat.jade.rip" = proxy "eldo:3001";
     "llama.jade.rip" = proxy "airbook:6969";
-    "n8n.jade.rip" = proxy "eldo:5678";
-    "litellm.jade.rip" = proxy "eldo:4000";
     "ge.jade.rip" = proxy "eldo:30420";
     "7out.jade.rip" = proxy "eldo:30711";
     "news.jade.rip" = proxy "eldo:3060";
@@ -177,6 +167,25 @@ in
         }
       }
     '';
-    virtualHosts = lib.mapAttrs (_: extraConfig: { inherit extraConfig; }) sites;
+    virtualHosts = lib.mapAttrs
+      (name: extraConfig:
+        let
+          safeName = lib.replaceStrings [ "*" "/" " " ] [ "wildcard" "_" "_" ] name;
+        in
+        {
+          logFormat = ''
+            output file ${config.services.caddy.logDir}/access-${safeName}.log {
+              roll_size 10MiB
+              roll_keep 5
+              roll_keep_for 14d
+            }
+            format json
+          '';
+          extraConfig = ''
+            ${edgeDefaults}
+            ${extraConfig}
+          '';
+        })
+      sites;
   };
 }
