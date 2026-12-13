@@ -43,12 +43,14 @@ let
     all = jade ++ work;
   };
   # who can ssh into each machine, named by the machine the key lives on
-  logins = with pubkeys; {
-    eldo = [ atlantis airbook gjallar iphone ];
-    bifrost = [ atlantis eldo airbook ];
-    gjallar = [ atlantis iphone ];
-    airbook = [ ];
-    neverland = [ ];
+  # bifrost's key stays off other hosts
+  mesh = with pubkeys; [ atlantis neverland eldo airbook gjallar iphone ];
+  logins = {
+    eldo = mesh;
+    bifrost = mesh;
+    gjallar = mesh;
+    airbook = mesh;
+    neverland = mesh;
   };
   # ssh host keys (/etc/ssh/ssh_host_ed25519_key.pub); agenix decrypts with these at boot
   hostkeys = {

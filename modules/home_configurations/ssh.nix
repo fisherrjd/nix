@@ -7,6 +7,13 @@ let
   macXAuth = optionalString isDarwin ''
     XAuthLocation /opt/X11/bin/xauth
   '';
+
+  fleet = import ../../fleet.nix;
+  fleetHosts = pkgs.lib.concatStringsSep " " (
+    pkgs.lib.filter (h: h != null) (
+      pkgs.lib.mapAttrsToList (_: cfg: cfg.targetHost or null) (builtins.removeAttrs fleet [ "defaults" ])
+    )
+  );
 in
 {
   programs.ssh = {
@@ -84,6 +91,11 @@ in
         PasswordAuthentication no
         IdentitiesOnly yes
         ${macXAuth}
+
+      ${optionalString (fleetHosts != "") ''
+      Host ${fleetHosts}
+        StrictHostKeyChecking accept-new
+      ''}
     '';
   };
 
