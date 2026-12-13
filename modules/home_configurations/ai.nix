@@ -11,7 +11,10 @@ let
   harnessDirs = {
     claude = [ ".claude/skills" ];
     agents = [ ".agents/skills" ];
-    antigravity = [ ".gemini/antigravity-cli/skills" ".gemini/config/skills" ];
+    # Antigravity enforces a hardcoded protection boundary on ~/.gemini/** that
+    # blocks read_file on symlinks inside ~/.gemini/ resolving to /nix/store.
+    # Register ~/.agents/skills via ~/.gemini/config/skills.json instead.
+    antigravity = [ ".agents/skills" ];
     gemini = [ ".gemini/skills" ];
     cursor = [ ".cursor/skills" ];
   };
@@ -35,8 +38,11 @@ let
   workSkills = lib.optionalAttrs (cfg.profile == "work") { };
   activeSkills = sharedSkills // personalSkills // workSkills // cfg.extraSkills;
 
-  activeDirs = lib.concatMap (h: harnessDirs.${h}) cfg.harnesses;
-  allHarnessDirs = lib.concatLists (lib.attrValues harnessDirs);
+  activeDirs = lib.unique (lib.concatMap (h: harnessDirs.${h}) cfg.harnesses);
+  allHarnessDirs = lib.unique (
+    (lib.concatLists (lib.attrValues harnessDirs))
+    ++ [ ".gemini/antigravity-cli/skills" ".gemini/config/skills" ]
+  );
 
   skillLinks = builtins.listToAttrs (
     lib.concatMap
@@ -97,6 +103,13 @@ let
       if [ "$missing_skills" -eq 0 ]; then
         ok "all ''${#skill_paths[@]} managed skill links resolve"
       fi
+      ${lib.optionalString (builtins.elem "antigravity" cfg.harnesses) ''
+      if [ -e "$HOME/.gemini/config/skills.json" ]; then
+        ok "$HOME/.gemini/config/skills.json is installed"
+      else
+        fail "$HOME/.gemini/config/skills.json missing"
+      fi
+      ''}
 
       # 2. Verify guardrail hook script (and advise if settings.json hasn't wired it)
       if [ -x "$HOME/.claude/hooks/ai-guard.sh" ]; then
@@ -230,7 +243,22 @@ in
       (lib.optional cfg.artifact.enable artifactCli)
     ];
 
-    home.file = skillLinks // {
+    home.file = skillLinks
+      // lib.optionalAttrs (builtins.elem "antigravity" cfg.harnesses) {
+      ".gemini/config/skills.json" = {
+        force = true;
+        text = ''
+          {
+            "entries": [
+              {
+                "path": "~/.agents/skills"
+              }
+            ]
+          }
+        '';
+      };
+    }
+      // {
       ".claude/hooks/ai-guard.sh" = {
         executable = true;
         force = true;
