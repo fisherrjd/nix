@@ -245,19 +245,19 @@ in
 
     home.file = skillLinks
       // lib.optionalAttrs (builtins.elem "antigravity" cfg.harnesses) {
-        ".gemini/config/skills.json" = {
-          force = true;
-          text = ''
-            {
-              "entries": [
-                {
-                  "path": "~/.agents/skills"
-                }
-              ]
-            }
-          '';
-        };
-      }
+      ".gemini/config/skills.json" = {
+        force = true;
+        text = ''
+          {
+            "entries": [
+              {
+                "path": "~/.agents/skills"
+              }
+            ]
+          }
+        '';
+      };
+    }
       // {
       ".claude/hooks/ai-guard.sh" = {
         executable = true;
