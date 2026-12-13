@@ -224,7 +224,6 @@ in
     home.packages = lib.flatten [
       pkgs.claude-code-latest
       pkgs.antigravity-cli-latest
-      pkgs.claude-agent-acp
       jacobi.kimi-code
       jacobi.ccusage
       aiDoctor
