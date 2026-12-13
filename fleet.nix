@@ -1,74 +1,29 @@
-# Fleet deployment metadata + option schema for jix fleet (NixOS + nix-darwin).
-# targetHost defaults to machine-name; override a host's targetHost if using an IP/alias.
-{ lib, machine-name, ... }:
-let
-  hosts = {
-    bifrost = {
-      targetUser = "jade";
-      buildOnTarget = false;
-      tags = [ "nixos" "server" "cloud" ];
-    };
-
-    eldo = {
-      targetUser = "jade";
-      buildOnTarget = true;
-      allowLocalDeployment = true;
-      tags = [ "nixos" "server" "homelab" ];
-    };
-
-    neverland = {
-      targetUser = "jade";
-      buildOnTarget = false;
-      allowLocalDeployment = true;
-      tags = [ "nixos" "local" ];
-    };
-
-    airbook = {
-      targetUser = "jade";
-      buildOnTarget = true;
-      allowLocalDeployment = true;
-      tags = [ "darwin" "personal" ];
-    };
-
-    gjallar = {
-      targetUser = "jadfis";
-      buildOnTarget = true;
-      allowLocalDeployment = true;
-      tags = [ "darwin" "work" ];
-    };
-  };
-in
+# Top-level `flake.fleet` metadata for `jix fleet` (NixOS + nix-darwin).
+# targetHost defaults to the host name; buildOnTarget auto-defaults to true cross-OS.
 {
-  options.deployment = {
-    targetHost = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = machine-name;
-    };
-    targetUser = lib.mkOption {
-      type = lib.types.str;
-      default = "root";
-    };
-    targetPort = lib.mkOption {
-      type = lib.types.nullOr lib.types.port;
-      default = null;
-    };
-    buildOnTarget = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-    };
-    tags = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-    };
-    allowLocalDeployment = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-    };
-    privilegeEscalationCommand = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ "sudo" "-H" "--" ];
-    };
+  defaults.targetUser = "jade";
+
+  bifrost.tags = [ "nixos" "server" "cloud" ];
+
+  eldo = {
+    buildOnTarget = true;
+    allowLocalDeployment = true;
+    tags = [ "nixos" "server" "homelab" ];
   };
 
-  config.deployment = hosts.${machine-name} or { };
+  neverland = {
+    allowLocalDeployment = true;
+    tags = [ "nixos" "local" ];
+  };
+
+  airbook = {
+    allowLocalDeployment = true;
+    tags = [ "darwin" "personal" ];
+  };
+
+  gjallar = {
+    targetUser = "jadfis";
+    allowLocalDeployment = true;
+    tags = [ "darwin" "work" ];
+  };
 }

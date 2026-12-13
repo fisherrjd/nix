@@ -45,6 +45,7 @@
       inherit legacyPackages;
       inherit (self.inputs) jacobi agenix;
       pins = self.inputs;
+      fleet = import ./fleet.nix;
 
       nixosConfigurations = lib.genAttrs machines.nixos (name:
         lib.nixosSystem {
@@ -54,7 +55,6 @@
             self.inputs.agenix.nixosModules.default
             self.inputs.home-manager.nixosModules.default
             hmGlobalPkgs
-            ./fleet.nix
             ./hosts/${name}/configuration.nix
           ];
         });
@@ -69,7 +69,6 @@
             ./hosts/common_darwin.nix
             "${self.inputs.jacobi}/hosts/modules/darwin/llama-server.nix"
             ./modules/darwin/splash.nix
-            ./fleet.nix
             ./hosts/${name}/configuration.nix
           ] ++ lib.optionals (name == "gjallar") [
             self.inputs.skribbl.darwinModules.default
