@@ -43,19 +43,43 @@ let
     all = jade ++ work;
   };
   # who can ssh into each machine, named by the machine the key lives on
-  logins = with pubkeys; {
-    eldo = [ atlantis airbook gjallar iphone ];
-    bifrost = [ atlantis eldo airbook ];
-    gjallar = [ atlantis iphone ];
-    airbook = [ ];
-    neverland = [ ];
+  # bifrost's key stays off other hosts
+  mesh = with pubkeys; [ atlantis neverland eldo airbook gjallar iphone ];
+  logins = {
+    eldo = mesh;
+    bifrost = mesh;
+    gjallar = mesh;
+    airbook = mesh;
+    neverland = mesh;
   };
   # ssh host keys (/etc/ssh/ssh_host_ed25519_key.pub); agenix decrypts with these at boot
   hostkeys = {
     eldo = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII9Jfl1EHVKlIv1q34kcbt4EZiVr1CF92YgB3Ta2e3zm root@eldo";
     bifrost = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM3jXIEY4FJ8om7qhoP97K47f/pp9DBEnJOT/bvDdpDI root@bifrost";
   };
+  hosts = {
+    bifrost = {
+      tailscaleIp = "100.75.141.86";
+      localIp = null;
+    };
+    eldo = {
+      tailscaleIp = "100.66.184.28";
+      localIp = "192.168.50.53";
+    };
+    neverland = {
+      tailscaleIp = "100.95.169.74";
+      localIp = null;
+    };
+    airbook = {
+      tailscaleIp = "100.96.151.114";
+      localIp = null;
+    };
+    gjallar = {
+      tailscaleIp = "100.114.43.15";
+      localIp = "192.168.50.197";
+    };
+  };
 in
 {
-  inherit pubkeys machines hostkeys logins;
+  inherit pubkeys machines hostkeys logins hosts;
 }

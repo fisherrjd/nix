@@ -2,7 +2,7 @@
 let
   hostname = "eldo";
   username = "jade";
-  ts_ip = "100.66.184.28";
+  ts_ip = common.hosts.eldo.tailscaleIp;
   common = import ../common.nix { inherit flake machine-name pkgs username; };
   # Software factory is a private repo, so it is fetched here instead of being a flake input:
   # only evaluating eldo fetches it (over ssh, as whoever runs the build), never `nix flake update`.

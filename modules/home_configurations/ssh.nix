@@ -1,12 +1,19 @@
-{ pkgs, machine-name, ... }:
+{ pkgs, ... }:
 let
   inherit (pkgs.hax) isDarwin optionalString;
-  isWork = machine-name == "gjallar";
 
   # macOS needs xauth pointed at the XQuartz location for X11 forwarding.
   macXAuth = optionalString isDarwin ''
     XAuthLocation /opt/X11/bin/xauth
   '';
+
+  inherit (import ../../hosts/constants.nix) hosts;
+  fleet = import ../../fleet.nix;
+  fleetHosts = pkgs.lib.concatStringsSep " " (
+    pkgs.lib.filter (h: h != null) (
+      pkgs.lib.mapAttrsToList (_: cfg: cfg.targetHost or null) (builtins.removeAttrs fleet [ "defaults" ])
+    )
+  );
 in
 {
   programs.ssh = {
@@ -59,31 +66,35 @@ in
       ];
     };
     extraConfig = ''
-      ${optionalString isWork ''
-      Host bastion
-        User p3175941
-        IdentityFile ~/.ssh/id_ed25519
-        PasswordAuthentication no
-        ProxyCommand sh -c 'export AWS_PROFILE="it-cloud-shared-services"; aws ssm start-session --target "$(aws ec2 describe-instances --filters "Name=tag:Name,Values=shared-bastion" "Name=instance-state-name,Values=running" --output text --query "Reservations[*].Instances[0].InstanceId")" --document-name AWS-StartSSHSession --parameters "portNumber=%p"'
-      ''}
-
       Host airbook
+        HostName ${hosts.airbook.tailscaleIp}
         User jade
         PasswordAuthentication no
-        IdentitiesOnly yes
         ${macXAuth}
+
+      Host bifrost
+        HostName ${hosts.bifrost.tailscaleIp}
+        User jade
+        PasswordAuthentication no
 
       Host eldo
+        HostName ${hosts.eldo.tailscaleIp}
         User jade
         PasswordAuthentication no
-        IdentitiesOnly yes
 
       Host gjallar
-        HostName 192.168.50.197
+        HostName ${hosts.gjallar.tailscaleIp}
         User jadfis
         PasswordAuthentication no
-        IdentitiesOnly yes
         ${macXAuth}
+
+      Host neverland
+        HostName ${hosts.neverland.tailscaleIp}
+        User jade
+        PasswordAuthentication no
+
+      Host airbook bifrost eldo gjallar neverland${optionalString (fleetHosts != "") " ${fleetHosts}"}
+        StrictHostKeyChecking accept-new
     '';
   };
 
