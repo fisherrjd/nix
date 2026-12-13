@@ -13,8 +13,6 @@ in
       (modulesPath + "/virtualisation/digital-ocean-config.nix")
       (modulesDir + "/starship.nix")
       ../../modules/caddy-config.nix
-      # (modulesDir + "/git.nix")
-
     ];
 
   #defining nix tings
@@ -39,33 +37,38 @@ in
   };
   networking = {
     hostName = hostname;
-    firewall.enable = true;
-    firewall.allowedTCPPorts = [ 80 443 ];
+    firewall = {
+      enable = true;
+      allowedTCPPorts = [ 80 443 ];
+      # SSH is Tailscale-only — keeps port 22 invisible to the public internet
+      interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [ 22 ];
+    };
   };
-
-  boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
 
   users.users.jade = {
     isNormalUser = true;
     description = "Jade Fisher";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "wheel" ];
     openssh.authorizedKeys.keys = common.logins.bifrost;
   };
 
   security.sudo.wheelNeedsPassword = false;
   environment.systemPackages = with pkgs; [
-    claude-code-latest
     git
     vim
   ];
   services = {
-    tailscale.enable = true;
-    inherit (common.services) openssh;
+    tailscale = {
+      enable = true;
+      useRoutingFeatures = "server";
+      extraSetFlags = [ "--advertise-exit-node" ];
+    };
+    openssh = common.services.openssh // {
+      openFirewall = false;
+    };
   };
 
   system.stateVersion = "24.05";
   programs.command-not-found.enable = false;
   programs.ssh = common.programs.ssh;
-
-
 }
