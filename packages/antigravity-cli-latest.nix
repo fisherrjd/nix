@@ -12,7 +12,7 @@ let
   version = "1.5.31";
   # release URLs are keyed by "<version>-<buildId>"; the id comes from the
   # release's manifest.json
-  buildId = "6137101020954624";
+  buildId = "5105222847168512";
 
   # Prebuilt Go binary from Google's release bucket. Hashes are the manifest's
   # own sha512 values, converted to SRI.
@@ -20,12 +20,12 @@ let
     aarch64-darwin = {
       manifestPlatform = "darwin-arm";
       file = "cli_mac_arm64.tar.gz";
-      hash = "sha512-R3eM7BD10ExZR03ZplGtd4N14t92mAb8R3T9EE3+1ieUaQztod3941WWSLk4FJh29DBjPTPeTQxzjqRXmpVrjA==";
+      hash = "sha512-iODC7TxAgbt3dvkLHloWxEmA/HIq3n2bgw0EULP4jbSKBhGBgSF+mhi/uQrSe3EdDUCNrC7JcRqPLf34DHYCKw==";
     };
     x86_64-linux = {
       manifestPlatform = "linux-x64";
       file = "cli_linux_x64.tar.gz";
-      hash = "sha512-A5G0EwIpuhrAOS+eLI5pnp+JG836I+j5a3pqmWnLGEGYG+PkKJV2OeHFPMRoEIkfHbgpol7PLk1Qn0qPSLEljg==";
+      hash = "sha512-gYgdWO/rTCNLYdzhZ0CDTwUD2jEinbZ4YK6+Z+vIJFEunfbq07nNrNg9InPzizs2eVuTL68R3wdkQ2PZwFk6ug==";
     };
   };
 
