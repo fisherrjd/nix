@@ -162,11 +162,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797157738,
-        "narHash": "sha256-E31BfFok3hwrKsca8+r3C7UHeL2Xz8eFgDPgXPy40M8=",
+        "lastModified": 1797246802,
+        "narHash": "sha256-vbFsa7RFSFnIa1pCjVXapzpcuUCnrHixpvYtHfBBDFQ=",
         "owner": "jpetrucciani",
         "repo": "hex",
-        "rev": "a61445266022e1b90e13584e60f4eee6b1d3df44",
+        "rev": "87771fc54b29f2e696ff8ae96f5cbe66f0591596",
         "type": "github"
       },
       "original": {
@@ -235,11 +235,11 @@
         "vscode-server": "vscode-server"
       },
       "locked": {
-        "lastModified": 1797172080,
-        "narHash": "sha256-jNENONfuwbpc5fVlJWZg/sBvauWgb3+rpIbRxxJqpu0=",
+        "lastModified": 1797267378,
+        "narHash": "sha256-qazg4JXgp2i1zY01bqfFK9mOPZafs7CG9UhNCt7ZjMA=",
         "owner": "jpetrucciani",
         "repo": "nix",
-        "rev": "780e521da865ce83f5b41da3630c9c27adb04f70",
+        "rev": "e5a94a5046b73b3e828b299335f012717c80b6bb",
         "type": "github"
       },
       "original": {
@@ -275,11 +275,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797128794,
-        "narHash": "sha256-amLPYDVKrfowdE02xQ+YUFSn2QRn4NUXAwZWQIaOyL4=",
+        "lastModified": 1797252359,
+        "narHash": "sha256-22TZjBtGy9roGhrz1kd/8Q8opk70P/y2jgX/uFmaJ30=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "0f13334274c6c670d300fbe7d1fef7d806e43465",
+        "rev": "d49c4bc6b6e59b49a0096e8b3c53346c9d9af18a",
         "type": "github"
       },
       "original": {
@@ -489,11 +489,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797137199,
-        "narHash": "sha256-JJ/jXx0s3p2i5Ab7N+JqY6HLX+zREbRn31MQoQ0uviU=",
-        "rev": "42119f4a80cf6c17bfbc47da81c7ca3c960ae939",
+        "lastModified": 1797223575,
+        "narHash": "sha256-D947O4KG/rNLkN6HK1Ug3TnjZgvVfIxMw7gsHMd4BEw=",
+        "rev": "f56b7191d809249788d7f197f635b2526b860bca",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1141813.42119f4a80cf/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1142429.f56b7191d809/nixexprs.tar.zst"
       },
       "original": {
         "id": "nixpkgs",
