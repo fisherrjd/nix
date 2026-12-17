@@ -1,4 +1,4 @@
-# modules/monitoring.nix
+# modules/nixos/monitoring.nix
 { config, lib, ... }:
 let
   cfg = config.services.monitoring;

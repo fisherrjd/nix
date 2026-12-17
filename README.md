@@ -32,9 +32,11 @@ statix check .
 
 ```text
 flake.nix / fleet.nix / home.nix / overlays.nix   Flake entry point, jix fleet topology, Home Manager root, overlay list
-hosts/                                            Per-host configs, common.nix, common_darwin.nix, constants.nix
-mods/                                             Custom overlays (hax.nix, hms.nix, pog/refresh.nix)
-modules/                                          NixOS modules, dashboards/, and home_configurations/
+hosts/                                            Per-host configs, common.nix, common_nixos.nix, common_darwin.nix, constants.nix
+overlays/                                         Custom overlays (hax.nix, hms.nix, pog/refresh.nix)
+modules/
+  nixos/                                          NixOS modules (caddy-config, monitoring + dashboards, obsidian-autocommit)
+  home/                                           Home Manager modules (shell, git, ssh, tmux, ai, packages, ...)
 packages/                                         Custom derivations (claude-code-latest, antigravity-cli-latest, sinch-cli)
 files/                                            Static dotfiles referenced by Home Manager (prettierrc.js, fd-ignore)
 ai/                                               AI agent skills (shared/ and personal/)

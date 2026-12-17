@@ -7,7 +7,7 @@
 
 let
   # version, buildId and hashes are rewritten in place by
-  # refresh_antigravity_cli_latest (mods/pog/refresh.nix); CI runs it nightly.
+  # refresh_antigravity_cli_latest (overlays/pog/refresh.nix); CI runs it nightly.
   # To pin: --version X
   version = "1.6.0";
   # release URLs are keyed by "<version>-<buildId>"; the id comes from the

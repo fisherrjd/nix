@@ -7,7 +7,7 @@
 
 let
   # version and hashes are rewritten in place by refresh_claude_code_latest
-  # (mods/pog/refresh.nix); CI runs it nightly. To pin: --version X
+  # (overlays/pog/refresh.nix); CI runs it nightly. To pin: --version X
   version = "2.1.346";
 
   # Native bun-compiled binary from the per-platform npm package; the main

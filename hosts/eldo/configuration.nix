@@ -34,8 +34,8 @@ in
     [
       # Include the results of the hardware scan.
       ./hardware-configuration.nix
-      ../../modules/obsidian-autocommit.nix
-      ../../modules/monitoring.nix
+      ../../modules/nixos/obsidian-autocommit.nix
+      ../../modules/nixos/monitoring.nix
       factory.nixosModules.default
       modelRouter.nixosModules.default
     ];

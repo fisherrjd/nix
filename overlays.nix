@@ -1,9 +1,9 @@
 [
-  (import ./mods/hax.nix)
-  (import ./mods/hms.nix)
+  (import ./overlays/hax.nix)
+  (import ./overlays/hms.nix)
   (import ./packages)
 
   # Jade's Pogs
-  (import ./mods/pog/refresh.nix)
+  (import ./overlays/pog/refresh.nix)
 
 ]

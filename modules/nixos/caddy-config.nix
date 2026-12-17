@@ -1,4 +1,4 @@
-# modules/caddy-config.nix
+# modules/nixos/caddy-config.nix
 #
 # bifrost's public edge: Caddy terminates TLS for *.jade.rip and proxies to
 # tailnet hosts. Google login is caddy-security's `friends_only` policy.
