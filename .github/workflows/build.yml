@@ -31,15 +31,11 @@ jobs:
           - os: ubuntu-24.04
             system: x86_64-linux
             config_name: eldo
-            cmd: .#nixosConfigurations.eldo.config.system.build.toplevel
+            cmds: .#nixosConfigurations.eldo.config.system.build.toplevel
           - os: macos-15
             system: aarch64-darwin
-            config_name: airbook
-            cmd: .#darwinConfigurations.airbook.system
-          - os: macos-15
-            system: aarch64-darwin
-            config_name: gjallar
-            cmd: .#darwinConfigurations.gjallar.system
+            config_name: darwin
+            cmds: .#darwinConfigurations.airbook.system .#darwinConfigurations.gjallar.system
 
     # Updated job name to use the config_name and os
     name: nix (${{ matrix.attrs.config_name }} on ${{ matrix.attrs.os }}) # <-- Updated name format
@@ -95,18 +91,26 @@ jobs:
             --extra-trusted-public-keys "$extra_keys" \
             ".#jacobi.legacyPackages.${{ matrix.attrs.system }}.jix-static" || true)"
 
-          if [[ -n "$jix_out" && -x "$jix_out/bin/jix" ]]; then
-            if "$jix_out/bin/jix" --show-trace build --no-link --no-write-lock-file --cache --stats \
-              --option extra-substituters "$extra_subs" \
-              --option extra-trusted-public-keys "$extra_keys" \
-              ${{ matrix.attrs.cmd }}; then
-              exit 0
+          for cmd in ${{ matrix.attrs.cmds }}; do
+            echo "::group::Build $cmd"
+            built=false
+            if [[ -n "$jix_out" && -x "$jix_out/bin/jix" ]]; then
+              if "$jix_out/bin/jix" --show-trace build --no-link --no-write-lock-file --cache --stats \
+                --option extra-substituters "$extra_subs" \
+                --option extra-trusted-public-keys "$extra_keys" \
+                "$cmd"; then
+                built=true
+              else
+                echo "::warning::jix build failed for $cmd; falling back to nix build"
+              fi
+            else
+              echo "::warning::could not bootstrap jix-static; falling back to nix build"
             fi
-            echo "::warning::jix build failed for ${{ matrix.attrs.config_name }}; falling back to nix build"
-          else
-            echo "::warning::could not bootstrap jix-static; falling back to nix build"
-          fi
 
-          nix --show-trace build --no-link ${{ matrix.attrs.cmd }} \
-            --extra-substituters "$extra_subs" \
-            --extra-trusted-public-keys "$extra_keys"
+            if [[ "$built" != "true" ]]; then
+              nix --show-trace build --no-link "$cmd" \
+                --extra-substituters "$extra_subs" \
+                --extra-trusted-public-keys "$extra_keys"
+            fi
+            echo "::endgroup::"
+          done

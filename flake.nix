@@ -1,7 +1,10 @@
 {
   # Inputs for building the flake things
   inputs = {
-    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Mr Cobis git nix repo
     # TODO maybe add Keiths / DigDugs things see if they have anything cobi didn't already steal
     jacobi.url = "github:jpetrucciani/nix";
@@ -18,7 +21,10 @@
       url = "github:nix-community/NixOS-WSL";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     skribbl.url = "github:fisherrjd/skribbl";
     vscode-server.url = "github:msteen/nixos-vscode-server";
     agenix = {
