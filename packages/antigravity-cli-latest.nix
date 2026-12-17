@@ -9,10 +9,10 @@ let
   # version, buildId and hashes are rewritten in place by
   # refresh_antigravity_cli_latest (mods/pog/refresh.nix); CI runs it nightly.
   # To pin: --version X
-  version = "1.5.32";
+  version = "1.6.0";
   # release URLs are keyed by "<version>-<buildId>"; the id comes from the
   # release's manifest.json
-  buildId = "6473668667244544";
+  buildId = "4928579482550272";
 
   # Prebuilt Go binary from Google's release bucket. Hashes are the manifest's
   # own sha512 values, converted to SRI.
@@ -20,12 +20,12 @@ let
     aarch64-darwin = {
       manifestPlatform = "darwin-arm";
       file = "cli_mac_arm64.tar.gz";
-      hash = "sha512-3rN3143zEMKgPfqTCSvFbyDbQVKhTZ7an4FhUzSigI84aeJ7TdxjmF3KvCPogWn1tKc9uaom+bk6OjBp3KCexg==";
+      hash = "sha512-wYbKvS4NcyK7cjJtOhFg2vHlUqC5kDmBXaIWWmbsygbu0o4z8B8vZfEX/krpRc42d4olwWWVLUMqFL0XzfOabQ==";
     };
     x86_64-linux = {
       manifestPlatform = "linux-x64";
       file = "cli_linux_x64.tar.gz";
-      hash = "sha512-9q2acert9EMn6ZIzNrWZdWbSxCqWCHG33JALOP1qgIezf10qadFV74hSksdt5lXNcNDEwpyeD1WSu39olRJVRQ==";
+      hash = "sha512-UeNLE0oOu5RpRggqy64+8Y26pDh8sNwtVak9qECPCpqA2o0MXc1ppqMz2TIFbCTELMMKiL00hOSt+qFtGlTEhw==";
     };
   };
 
