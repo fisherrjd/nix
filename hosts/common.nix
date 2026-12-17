@@ -94,7 +94,6 @@ in
   };
   services = {
     tailscale.enable = true;
-    # netdata.enable = true;
     openssh = {
       enable = true;
       hostKeys = pkgs.lib.mkDefault [

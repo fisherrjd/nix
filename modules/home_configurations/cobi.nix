@@ -16,7 +16,6 @@ in
       curl_pog_scripts
       aq
       mica
-      # zaddy
     ];
 
 }

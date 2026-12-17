@@ -2,7 +2,6 @@
 let
   inherit (pkgs.hax) isDarwin isLinux isM1;
   inherit (pkgs.hax) attrIf words;
-  isEldo = machine-name == "eldo";
 
   homeDirectory =
     if isLinux then
@@ -34,7 +33,6 @@ in
     dircolors.enable = true;
     less.enable = true;
     lesspipe.enable = true;
-    # lsd.enable = true;
 
     bash = {
       enable = true;
@@ -45,7 +43,6 @@ in
         k = "kubectl";
         kctx = "kubectx";
         kns = "kubens";
-        # l = "lsd -lA --permission octal";
         ll = "ls -ahlFG";
         mkdir = "mkdir -pv";
         fzfp = "${pkgs.fzf}/bin/fzf --preview 'bat --style=numbers --color=always {}'";

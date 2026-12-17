@@ -1,14 +1,3 @@
-.history/
 .vscode/
 result*
-.old/
 node_modules/
-.cq/
-cloudquery.log
-pb_data/
-data/
-pynixify/
-styles/*
-!styles/Vocab
-
-SUGGESTIONS.md

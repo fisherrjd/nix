@@ -1,7 +1,7 @@
 # keys and secrets
 
 Every credential this setup uses: what it's for, where it lives, and how to replace it.
-Last reviewed 2026-10-22.
+Last reviewed 2026-12-16.
 
 ## server secrets (agenix)
 
@@ -9,8 +9,6 @@ Encrypted `.age` files in this folder. `secrets.nix` lists the keys that can dec
 
 | secret | read by | on | owner, mode |
 | --- | --- | --- | --- |
-| `litellm` | litellm container | eldo | root 0400 |
-| `openwebui` | open-webui container | eldo | root 0400 |
 | `grafana-secret-key` | grafana | eldo | grafana 400 |
 | `factory-github-app-key` | factory runner (fisherrjd-factory app) | eldo | factory-runner 0400 |
 | `ops-deployer-token` | ops deploy runner, to register itself | eldo | root 0400 |

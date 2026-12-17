@@ -78,7 +78,6 @@ in
         scrypt
         shfmt
         statix
-        tmux
         unzip
         uv
         vale

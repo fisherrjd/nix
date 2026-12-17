@@ -8,8 +8,6 @@ let
   forBifrost = default ++ [ pubkeys.bifrost hostkeys.bifrost ];
 in
 {
-  "litellm.age".publicKeys = forEldo;
-  "openwebui.age".publicKeys = forEldo;
   "caddy.age".publicKeys = forBifrost;
   "grafana-secret-key.age".publicKeys = forEldo;
   "factory-github-app-key.age".publicKeys = forEldo;

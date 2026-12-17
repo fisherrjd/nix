@@ -10,11 +10,6 @@ let
       "airbook"
       "gjallar"
     ];
-
-    phone = [
-      "jphone"
-    ];
-
   };
   pubkeys = rec {
     atlantis = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE4ng5nDLLCyQJ0QOHglRBZkBUI/3FV1c2FIAjwQgIK0 jade@Atlantis"; #home desktop
@@ -40,7 +35,7 @@ let
     ];
 
     # only the do-builder image still trusts every key; hosts use `logins` below
-    all = jade ++ work;
+    all = jade ++ [ gjallar ];
   };
   # who can ssh into each machine, named by the machine the key lives on
   # bifrost's key stays off other hosts

@@ -68,7 +68,6 @@ let
     '';
 
     "ntfy.jade.rip" = proxy "eldo:8081"; # push notifications
-    "llama.jade.rip" = proxy "airbook:6969";
     "ge.jade.rip" = proxy "eldo:30420";
     "7out.jade.rip" = proxy "eldo:30711";
     "news.jade.rip" = proxy "eldo:3060";

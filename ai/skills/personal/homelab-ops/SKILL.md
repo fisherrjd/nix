@@ -6,7 +6,7 @@ description: Read-only diagnostic playbook for Jade's personal homelab (`eldo`, 
 # homelab-ops: personal infrastructure diagnostics
 
 All host definitions live in `~/cfg`:
-- `hosts/eldo/configuration.nix` — k3s server, Postgres/TimescaleDB, `factory`, `modelRouter`, `ntfy-sh`, `litellm`, `openwebui`, `n8n`
+- `hosts/eldo/configuration.nix` — k3s server, Postgres/TimescaleDB, `factory`, `modelRouter`, `ntfy-sh`
 - `hosts/bifrost/configuration.nix` + `modules/caddy-config.nix` — public edge Caddy (`*.jade.rip`, `caddy-security` Google auth)
 - `hosts/neverland/configuration.nix` — NixOS-WSL dev host
 - `hosts/airbook/configuration.nix` — personal macOS dev host
