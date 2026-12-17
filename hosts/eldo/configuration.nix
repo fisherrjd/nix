@@ -38,7 +38,6 @@ in
       ../../modules/monitoring.nix
       factory.nixosModules.default
       modelRouter.nixosModules.default
-      { inherit (common) services; }
     ];
   # Bootloader.
   boot = {
@@ -78,7 +77,6 @@ in
     };
   };
   networking = {
-    hostName = hostname;
     networkmanager.enable = true;
     interfaces.enp24s0.ipv6.addresses = [ ];
     enableIPv6 = false;
@@ -95,13 +93,10 @@ in
   time.timeZone = common.timeZone;
   i18n = { inherit (common) defaultLocale extraLocaleSettings; };
   users.users.jade = {
-    isNormalUser = true;
     description = "Jade Fisher";
-    extraGroups = [ "networkmanager" "wheel" ];
-    openssh.authorizedKeys.keys = common.logins.eldo;
+    extraGroups = [ "networkmanager" ];
   };
   programs.nix-ld.enable = true;
-  programs.ssh = common.programs.ssh;
   environment.systemPackages = with pkgs; [
     vim
     vscode
@@ -109,14 +104,8 @@ in
   ];
   system.stateVersion = "24.05";
 
-  security.sudo = common.security.sudo;
-  environment.variables = {
-    NIX_HOST = hostname;
-  };
-
   home-manager.users.jade = common.jade;
 
-  inherit (common) nix;
   systemd = {
     targets = {
       sleep.enable = false;

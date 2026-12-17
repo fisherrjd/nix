@@ -11,7 +11,7 @@ let
       "gjallar"
     ];
   };
-  pubkeys = rec {
+  pubkeys = {
     atlantis = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE4ng5nDLLCyQJ0QOHglRBZkBUI/3FV1c2FIAjwQgIK0 jade@Atlantis"; #home desktop
     neverland = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAX2/pWmcbFAPOSs1Vi4/xHRgFT+IDuWBUNGFyM0YlCh jade@neverland"; #home wsl on home desktop
     eldo = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJbNhnkhqLCDhVYXTQXxuVYkPHnWSBFFmunVSk5ETnZj jade@eldo"; # old pc gone nix server
@@ -19,23 +19,6 @@ let
     airbook = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ8MkkKNzgkqXP0cX0GkvAWET0ko06bDD738ePbQAyUA jade@airbook";
     gjallar = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDB35NyHnCwlbLTP+KHILJhv3yjvJgRYNCf1/+fFmfTi jade@sinch";
     iphone = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA1Yf9aZnEY/AiVg9bZGEblKtxXSnifV7avzKcWQ5G1h jet@iPhone";
-
-    jade = [
-      atlantis
-      neverland
-      eldo
-      airbook
-      bifrost
-      iphone
-    ];
-
-    work = [
-      gjallar
-      iphone
-    ];
-
-    # only the do-builder image still trusts every key; hosts use `logins` below
-    all = jade ++ [ gjallar ];
   };
   # who can ssh into each machine, named by the machine the key lives on
   # bifrost's key stays off other hosts

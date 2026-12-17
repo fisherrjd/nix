@@ -39,5 +39,4 @@ packages/                                         Custom derivations (claude-cod
 files/                                            Static dotfiles referenced by Home Manager (prettierrc.js, fd-ignore)
 ai/                                               AI agent skills (shared/ and personal/)
 secrets/                                          Agenix-encrypted server secrets and key mapping
-generators/                                       Image builders (do-builder)
 ```
