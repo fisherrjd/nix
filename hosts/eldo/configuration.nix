@@ -305,7 +305,7 @@ in
         # (flake.nix#nixpkgs-postgresql) so the ge-data extension version
         # (2.27.2) doesn't move when the unstable nixpkgs input bumps.
         package = (import flake.inputs.nixpkgs-postgresql {
-          inherit (pkgs) system;
+          system = pkgs.stdenv.hostPlatform.system;
           config = { allowUnfree = true; };
         }).postgresql_16;
         enableTCPIP = true; # listen on TCP so the k3s ingester pod can reach it

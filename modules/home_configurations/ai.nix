@@ -3,10 +3,9 @@
 # Segregates personal hosts (`airbook`, `neverland`, `eldo`) from `gjallar`
 # (`profile = "work"`), keeping personal artifact tokens and homelab skills
 # completely off the work machine.
-{ config, lib, pkgs, flake, machine-name, ... }:
+{ config, lib, pkgs, machine-name, ... }:
 let
   cfg = config.my.ai;
-  jacobi = flake.inputs.jacobi.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
   harnessDirs = {
     claude = [ ".claude/skills" ];
@@ -237,8 +236,8 @@ in
     home.packages = lib.flatten [
       pkgs.claude-code-latest
       pkgs.antigravity-cli-latest
-      jacobi.kimi-code
-      jacobi.ccusage
+      pkgs.jacobi.kimi-code
+      pkgs.jacobi.ccusage
       aiDoctor
       (lib.optional cfg.artifact.enable artifactCli)
     ];

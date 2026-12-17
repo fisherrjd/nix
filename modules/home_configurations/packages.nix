@@ -2,7 +2,6 @@
 let
   inherit (pkgs.hax) isLinux;
   isWork = machine-name == "gjallar";
-  jacobi = flake.inputs.jacobi.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in
 {
   home.packages = with pkgs;
@@ -41,7 +40,7 @@ in
         gzip
         hms
         htmlq
-        jacobi.jet-terminal
+        pkgs.jacobi.jet-terminal
         jq
         kubectx
         kubernetes-helm

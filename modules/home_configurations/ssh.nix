@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
   inherit (pkgs.hax) isDarwin optionalString;
 
@@ -7,13 +7,23 @@ let
     XAuthLocation /opt/X11/bin/xauth
   '';
 
-  inherit (import ../../hosts/constants.nix) hosts;
   fleet = import ../../fleet.nix;
-  fleetHosts = pkgs.lib.concatStringsSep " " (
-    pkgs.lib.filter (h: h != null) (
-      pkgs.lib.mapAttrsToList (_: cfg: cfg.targetHost or null) (builtins.removeAttrs fleet [ "defaults" ])
-    )
+  fleetMachines = builtins.removeAttrs fleet [ "defaults" ];
+  defaultUser = fleet.defaults.targetUser;
+  fleetNames = lib.attrNames fleetMachines;
+  fleetIps = lib.filter (h: h != null) (
+    lib.mapAttrsToList (_: cfg: cfg.targetHost or null) fleetMachines
   );
+  mkHostBlock = name: cfg:
+    let
+      isDarwinHost = builtins.elem "darwin" (cfg.tags or [ ]);
+    in
+    ''
+      Host ${name}
+        HostName ${cfg.targetHost}
+        User ${cfg.targetUser or defaultUser}
+        PasswordAuthentication no${optionalString isDarwinHost "\n  ${macXAuth}"}
+    '';
 in
 {
   programs.ssh = {
@@ -66,34 +76,8 @@ in
       ];
     };
     extraConfig = ''
-      Host airbook
-        HostName ${hosts.airbook.tailscaleIp}
-        User jade
-        PasswordAuthentication no
-        ${macXAuth}
-
-      Host bifrost
-        HostName ${hosts.bifrost.tailscaleIp}
-        User jade
-        PasswordAuthentication no
-
-      Host eldo
-        HostName ${hosts.eldo.tailscaleIp}
-        User jade
-        PasswordAuthentication no
-
-      Host gjallar
-        HostName ${hosts.gjallar.tailscaleIp}
-        User jadfis
-        PasswordAuthentication no
-        ${macXAuth}
-
-      Host neverland
-        HostName ${hosts.neverland.tailscaleIp}
-        User jade
-        PasswordAuthentication no
-
-      Host airbook bifrost eldo gjallar neverland${optionalString (fleetHosts != "") " ${fleetHosts}"}
+      ${lib.concatStringsSep "\n" (lib.mapAttrsToList mkHostBlock fleetMachines)}
+      Host ${lib.concatStringsSep " " (fleetNames ++ fleetIps)}
         StrictHostKeyChecking accept-new
     '';
   };

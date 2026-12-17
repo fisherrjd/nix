@@ -7,7 +7,7 @@
 import nixpkgs {
   inherit system;
   overlays = [
-    (_: _: { jacobi = import flake.inputs.jacobi { inherit system; }; })
+    (_: _: { jacobi = flake.inputs.jacobi.legacyPackages.${system}; })
     (_: prev: { inherit (prev.jacobi) pog; })
   ] ++ (import ./overlays.nix) ++ overlays;
   config = {
