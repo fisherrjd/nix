@@ -152,7 +152,7 @@ in
     fzf = {
       enable = true;
       enableBashIntegration = false;
-      defaultCommand = "fd -tf -c always -H --ignore-file ${./ignore} -E .git";
+      defaultCommand = "fd -tf -c always -H --ignore-file ${./files/fd-ignore} -E .git";
       defaultOptions = words "--ansi --reverse --multi --filepath-word";
     };
   };
@@ -178,7 +178,7 @@ in
     };
     prettierrc = {
       target = ".prettierrc.js";
-      text = builtins.readFile ./.prettierrc.js;
+      text = builtins.readFile ./files/prettierrc.js;
     };
   };
 

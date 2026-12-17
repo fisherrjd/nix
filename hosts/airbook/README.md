@@ -1,6 +1,6 @@
 # Airbook
 
-Personal M1 Mackbook Air
+Personal M1 MacBook Air (`aarch64-darwin`).
 
 ## Setup
 
@@ -17,12 +17,11 @@ nix-shell -p git
 git clone git@github.com:fisherrjd/nix.git ~/cfg
 cd ~/cfg
 
-# initial switch. after this, you can use just `hms` to update!
-$(nix-build --no-link --expr "with import $(pwd) {}; _nix-darwin-switch" --argstr host "airbook")/bin/switch
+# initial switch (after this, use `hms` or `jix fleet apply --on airbook`)
+$(nix --extra-experimental-features 'nix-command flakes' build .#hmx.airbook --no-link --print-out-paths)/bin/switch
 
-
-# Tailscale Enable
-sudo tailscale up 
+# enable tailscale
+sudo tailscale up
 ```
 
 ---
@@ -31,8 +30,4 @@ sudo tailscale up
 
 ### [configuration.nix](./configuration.nix)
 
-This file defines the OS configuration for the `airbook` machine.
-
-### [hardware-configuration.nix](./hardware-configuration.nix)
-
-This is an auto-generated file by [nixos-up](https://github.com/samuela/nixos-up) that configures disks and other plugins for nixos.
+Defines the nix-darwin OS configuration for `airbook`. Shared macOS defaults live in [common_darwin.nix](../common_darwin.nix).
