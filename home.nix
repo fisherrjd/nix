@@ -2,13 +2,8 @@
 let
   inherit (pkgs.hax) isDarwin isLinux isM1;
   inherit (pkgs.hax) attrIf words;
-
-  homeDirectory =
-    if isLinux then
-      "/home/${username}"
-    else
-      "/Users/${username}";
 in
+{ config, ... }:
 {
   imports = [
     ./modules/home_configurations/core.nix
@@ -60,7 +55,7 @@ in
       };
       bashrcExtra =
         if isDarwin then ''
-          export PATH="${homeDirectory}/.nix-profile/bin:$PATH"
+          export PATH="${config.home.homeDirectory}/.nix-profile/bin:$PATH"
         '' else "";
       initExtra = ''
         set +h
@@ -120,7 +115,7 @@ in
       stdlib = ''
         : "''${JIX_OVERRIDE_DIRENV:=1}"
         export JIX_OVERRIDE_DIRENV
-        source ${flake.inputs.jacobi.legacyPackages.${pkgs.stdenv.hostPlatform.system}.jix}/share/jix-direnv/direnvrc
+        source ${pkgs.jacobi.jix}/share/jix-direnv/direnvrc
       '';
     };
 

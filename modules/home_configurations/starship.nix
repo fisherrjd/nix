@@ -3,8 +3,8 @@ let promptChar = ">";
 in
 {
   # Enable the starship program system-wide
-  programs.starship.enable = true;
   programs.starship = {
+    enable = true;
     settings = {
       add_newline = false;
       character = {

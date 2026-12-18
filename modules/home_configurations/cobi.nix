@@ -1,12 +1,6 @@
-{ pkgs, flake, lib, ... }:
-
-let
-  # legacyPackages, not packages: the flake's `packages` output is the filtered
-  # `__j_packages` set, which excludes the pog script lists and nixup.
-  jacobi = flake.inputs.jacobi.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-in
+{ pkgs, lib, ... }:
 {
-  home.packages = with jacobi;
+  home.packages = with pkgs.jacobi;
     lib.flatten [
       nixup
       jix

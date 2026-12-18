@@ -176,7 +176,7 @@ in
       loki.source.journal "journal" {
         max_age       = "12h"
         relabel_rules = loki.relabel.journal.rules
-        labels        = {job = "systemd-journal", host = "eldo"}
+        labels        = {job = "systemd-journal", host = "${config.networking.hostName}"}
         forward_to    = [loki.write.local.receiver]
       }
 

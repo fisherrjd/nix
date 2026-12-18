@@ -67,7 +67,11 @@ jobs:
         env:
           TOKEN: ${{ steps.factory-token.outputs.token }}
         run: git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf ssh://git@github.com/
+      # macOS APFS gtar extraction of the ~300 MB bytecode archive takes ~5.5m (longer
+      # than the darwin builds themselves); keep JIX_CACHE_DIR local so gjallar still
+      # reuses airbook's warm L1.5 cache within the same job.
       - name: Cache jix L1.5 bytecode cache
+        if: runner.os == 'Linux'
         uses: actions/cache@v6.1.0
         with:
           path: ${{ runner.temp }}/jix-cache
