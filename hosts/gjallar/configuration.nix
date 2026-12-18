@@ -1,28 +1,15 @@
-{ lib, flake, machine-name, pkgs, ... }:
+{ lib, pkgs, ... }:
 let
-  inherit (lib) mkDefault;
   hostname = "gjallar";
-  common = import ../common.nix { inherit flake machine-name pkgs username; };
   username = "jadfis";
-  configPath = "/Users/${username}/cfg/hosts/${hostname}/configuration.nix";
 in
 {
-  home-manager.users.jadfis = common.jade;
-
-  documentation.enable = false;
-  time.timeZone = common.timeZone;
-
   environment = {
     systemPath = [ "/opt/homebrew/bin" "/opt/homebrew/sbin" ];
     systemPackages = with pkgs; [
       nodejs
       sinch-cli
     ];
-    variables = {
-      NIX_HOST = hostname;
-      NIXDARWIN_CONFIG = configPath;
-    };
-    darwinConfig = configPath;
   };
 
   networking = {
@@ -31,19 +18,12 @@ in
     computerName = hostname;
   };
 
-  users.users.jadfis = {
-    name = username;
-    home = "/Users/${username}";
-    openssh.authorizedKeys.keys = common.logins.gjallar;
-  };
   system = {
     # nix-darwin's uninstaller evaluates a separate default config with docs
     # enabled. Current nixpkgs/nix-darwin pins disagree on nixos-render-docs
     # flags, so building the uninstaller pulls in a broken darwin manual. We do
     # not use the uninstaller from the system profile on gjallar, so skip it.
     tools.darwin-uninstaller.enable = false;
-    primaryUser = mkDefault username;
-    stateVersion = 4;
     # Wake the Mac at 6:58 daily (works with the lid closed, on AC power) so the
     # 7:00 todo-digest and 7:15 gitlab-issue-agent launchd jobs below actually
     # fire. caffeinate cannot
@@ -56,37 +36,16 @@ in
       pmset repeat wake MTWRFSU 06:58:00
     '';
   };
-  ids.gids.nixbld = 350;
 
-  nix = common.nix // {
-    nixPath = [
-      "nixpkgs=${flake.inputs.nixpkgs}"
-      "darwin=${common.nix-darwin}"
-      "darwin-config=${configPath}"
-    ];
-  };
-  services = {
-    openssh.enable = true;
-
-    skribbl = {
-      enable = true;
-      user = username;
-      secretsDir = "/Users/${username}/.config/sinch/meetings";
-      vaultPath = "/Users/${username}/vaults/meetings";
-      logDir = "/Users/${username}/Library/Logs/sinch-meetings";
-    };
+  services.skribbl = {
+    enable = true;
+    user = username;
+    secretsDir = "/Users/${username}/.config/sinch/meetings";
+    vaultPath = "/Users/${username}/vaults/meetings";
+    logDir = "/Users/${username}/Library/Logs/sinch-meetings";
   };
 
   launchd.user.agents = {
-    caffeinate = {
-      serviceConfig = {
-        Label = "jade.caffeinate";
-        ProgramArguments = [ "/usr/bin/caffeinate" "-dims" ];
-        RunAtLoad = true;
-        KeepAlive = true; # Keeps caffeinate running even if it exits
-      };
-    };
-
     # Daily GitLab status to Slack: `triage functions --slack` runs the full cycle
     # (triage to files -> KB digest folding the verdicts in -> ONE Slack post).
     # LM Studio server is started best-effort first; if it or the model is

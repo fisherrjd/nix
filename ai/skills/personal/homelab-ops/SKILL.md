@@ -36,4 +36,4 @@ systemctl status caddy --no-pager
 - **Never** restart, stop, or disable production systemd units, k3s deployments, or `podman` containers without explicit user confirmation.
 - **Never** edit or re-encrypt `secrets/*.age` without explicit approval.
 - **Never** run `hms` or `switch-to-configuration` unless asked; prefer `nix build` / `nix eval` to verify config changes first.
-- Keep `gjallar` (`pubkeys.work`) strictly excluded from personal secrets, tailnet services, and `authorizedKeys`.
+- Keep `gjallar` (`pubkeys.gjallar`) strictly excluded from personal secrets, tailnet services, and `authorizedKeys`.

@@ -5,8 +5,7 @@ Public edge Caddy reverse proxy (`*.jade.rip`, Google auth via `caddy-security`)
 ## Setup
 
 ```bash
-# generate nix qcow
-nix build .#do-builder
+# Bootstrap fresh DO droplets with nixos-anywhere if ever recreated.
 # generate ssh key, add to github
 ssh-keygen -o -a 100 -t ed25519 -C "jade@bifrost"
 

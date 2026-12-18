@@ -31,10 +31,6 @@
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixos-generators = {
-      url = "github:nix-community/nixos-generators";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
   outputs = { self, ... }:
     let
@@ -61,6 +57,7 @@
             self.inputs.agenix.nixosModules.default
             self.inputs.home-manager.nixosModules.default
             hmGlobalPkgs
+            ./hosts/common_nixos.nix
             ./hosts/${name}/configuration.nix
           ];
         });
@@ -78,13 +75,6 @@
             self.inputs.skribbl.darwinModules.default
           ];
         });
-      do-builder = self.inputs.nixos-generators.nixosGenerate {
-        system = "x86_64-linux";
-        format = "do";
-        modules = [
-          ./generators/do-builder/configuration.nix
-        ];
-      };
 
     };
 

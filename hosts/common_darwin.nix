@@ -1,6 +1,22 @@
-{ pkgs, ... }:
+{ lib, pkgs, flake, machine-name, ... }:
+let
+  hostname = machine-name;
+  username = flake.fleet.${hostname}.targetUser or flake.fleet.defaults.targetUser;
+  common = import ./common.nix { inherit flake machine-name pkgs username; };
+  configPath = "/Users/${username}/cfg/hosts/${hostname}/configuration.nix";
+in
 {
+  home-manager.users.${username} = common.jade;
+
+  documentation.enable = false;
+  time.timeZone = common.timeZone;
+
   environment = {
+    variables = {
+      NIX_HOST = hostname;
+      NIXDARWIN_CONFIG = configPath;
+    };
+    darwinConfig = configPath;
     systemPackages = [ pkgs.openssh ];
     etc = {
       # Override Apple's /etc/ssh/crypto.conf (via 100-macos.conf), which prepends ^ecdh-sha2-nistp256.
@@ -13,7 +29,16 @@
       '';
     };
   };
+
+  users.users.${username} = {
+    name = username;
+    home = "/Users/${username}";
+    openssh.authorizedKeys.keys = common.logins.${hostname};
+  };
+
   system = {
+    primaryUser = lib.mkDefault username;
+    stateVersion = 4;
     defaults = {
       CustomSystemPreferences = {
         "com.apple.finder" = {
@@ -69,6 +94,28 @@
       remapCapsLockToControl = true;
     };
   };
+
+  ids.gids.nixbld = 350;
+
+  nix = common.nix // {
+    nixPath = [
+      "nixpkgs=${flake.inputs.nixpkgs}"
+      "darwin=${common.nix-darwin}"
+      "darwin-config=${configPath}"
+    ];
+  };
+
+  services.openssh.enable = true;
+
+  launchd.user.agents.caffeinate = {
+    serviceConfig = {
+      Label = "jade.caffeinate";
+      ProgramArguments = [ "/usr/bin/caffeinate" "-dims" ];
+      RunAtLoad = true;
+      KeepAlive = true; # Keeps caffeinate running even if it exits
+    };
+  };
+
   programs.bash = {
     enable = true;
     completion.enable = true;

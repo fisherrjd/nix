@@ -1,10 +1,6 @@
-{ config, flake, pkgs, machine-name, lib, modulesPath, ... }:
+{ config, pkgs, lib, modulesPath, ... }:
 let
-  hostname = "bifrost";
-  username = "jade";
-  common = import ../common.nix { inherit flake machine-name pkgs username; };
   modulesDir = ../../modules/home_configurations;
-
 in
 {
   imports =
@@ -14,9 +10,6 @@ in
       (modulesDir + "/starship.nix")
       ../../modules/caddy-config.nix
     ];
-
-  #defining nix tings
-  inherit (common) nix;
 
   age = {
     # decrypt with the ssh host key; jade's key is only for editing (agenix -e)
@@ -31,44 +24,28 @@ in
     };
   };
 
-  #define hostname env variable
-  environment.variables = {
-    NIX_HOST = hostname;
-  };
-  networking = {
-    hostName = hostname;
-    firewall = {
-      enable = true;
-      allowedTCPPorts = [ 80 443 ];
-      # SSH is Tailscale-only — keeps port 22 invisible to the public internet
-      interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [ 22 ];
-    };
+  networking.firewall = {
+    enable = true;
+    allowedTCPPorts = [ 80 443 ];
+    # SSH is Tailscale-only — keeps port 22 invisible to the public internet
+    interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [ 22 ];
   };
 
-  users.users.jade = {
-    isNormalUser = true;
-    description = "Jade Fisher";
-    extraGroups = [ "wheel" ];
-    openssh.authorizedKeys.keys = common.logins.bifrost;
-  };
+  users.users.jade.description = "Jade Fisher";
 
-  security.sudo.wheelNeedsPassword = false;
   environment.systemPackages = with pkgs; [
     git
     vim
   ];
+
   services = {
     tailscale = {
-      enable = true;
       useRoutingFeatures = "server";
       extraSetFlags = [ "--advertise-exit-node" ];
     };
-    openssh = common.services.openssh // {
-      openFirewall = false;
-    };
+    openssh.openFirewall = false;
   };
 
   system.stateVersion = "24.05";
   programs.command-not-found.enable = false;
-  programs.ssh = common.programs.ssh;
 }
