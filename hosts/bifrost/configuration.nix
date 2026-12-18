@@ -1,14 +1,11 @@
 { config, pkgs, lib, modulesPath, ... }:
-let
-  modulesDir = ../../modules/home_configurations;
-in
 {
   imports =
     lib.optional (builtins.pathExists ./do-userdata.nix) ./do-userdata.nix
     ++ [
       (modulesPath + "/virtualisation/digital-ocean-config.nix")
-      (modulesDir + "/starship.nix")
-      ../../modules/caddy-config.nix
+      ../../modules/home/starship.nix
+      ../../modules/nixos/caddy-config.nix
     ];
 
   age = {

@@ -1,4 +1,4 @@
-# modules/obsidian-autocommit.nix
+# modules/nixos/obsidian-autocommit.nix
 { config, lib, pkgs, ... }:
 let
   cfg = config.services.obsidian-autocommit;
