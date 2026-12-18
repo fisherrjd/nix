@@ -1,4 +1,4 @@
-{ flake ? import ./flake-compat.nix
+{ flake
 , nixpkgs ? flake.inputs.nixpkgs
 , overlays ? [ ]
 , config ? { }

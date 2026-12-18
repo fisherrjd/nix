@@ -1,4 +1,4 @@
-{ pkgs ? import ./default.nix { }, flake ? null, machine-name ? "void", home-manager ? null, username }:
+{ pkgs, flake ? null, machine-name ? "void", home-manager ? null, username }:
 let
   inherit (pkgs.hax) isDarwin isLinux isM1;
   inherit (pkgs.hax) attrIf words;
