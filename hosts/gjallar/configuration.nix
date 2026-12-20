@@ -8,6 +8,7 @@ in
     systemPath = [ "/opt/homebrew/bin" "/opt/homebrew/sbin" ];
     systemPackages = with pkgs; [
       nodejs
+      omlx
       sinch-cli
     ];
   };
@@ -46,6 +47,31 @@ in
   };
 
   launchd.user.agents = {
+    # oMLX: MLX inference server (OpenAI and Anthropic compatible), loopback only.
+    # Runs as me so it serves models from ~/.cache/huggingface/hub and keeps its
+    # state in ~/.omlx. Per-model settings (MTP, trust remote code, SSD n-gram
+    # offload) live in ~/.omlx/model_settings.json, which oMLX rewrites itself.
+    # Models load on first request, so an idle server holds no model memory.
+    # Admin page: http://127.0.0.1:8010/admin
+    omlx = {
+      serviceConfig = {
+        Label = "jade.omlx";
+        ProgramArguments = [
+          "${pkgs.omlx}/bin/omlx"
+          "serve"
+          "--host"
+          "127.0.0.1"
+          "--port"
+          "8010"
+        ];
+        RunAtLoad = true;
+        KeepAlive = true;
+        ProcessType = "Interactive"; # keep inference off the efficiency cores
+        StandardOutPath = "/Users/${username}/Library/Logs/omlx.log";
+        StandardErrorPath = "/Users/${username}/Library/Logs/omlx.log";
+      };
+    };
+
     # Daily GitLab status to Slack: `triage functions --slack` runs the full cycle
     # (triage to files -> KB digest folding the verdicts in -> ONE Slack post).
     # LM Studio server is started best-effort first; if it or the model is
