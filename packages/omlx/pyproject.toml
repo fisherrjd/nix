@@ -1,0 +1,31 @@
+# What packages/omlx locks: oMLX at a release tag with the mcp, grammar and
+# audio extras. uv.lock is generated from this file; default.nix builds it
+# with uv2nix (via jacobi.uv-nix). To bump: change the tag below, copy oMLX's
+# own [tool.uv] override-dependencies at that tag between the markers, then
+#   nix shell nixpkgs#uv nixpkgs#python313 -c uv lock --upgrade
+# Ported from agent-stacks/agent-pkgs pkgs/omlx (MIT, Copyright (c) 2026 Flox).
+[project]
+name = "omlx-lock"
+version = "0.0.0"
+description = "Locks oMLX and its extras for packages/omlx"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "omlx[mcp,grammar,audio]",
+]
+
+[tool.uv]
+environments = [
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+override-dependencies = [
+  # BEGIN upstream overrides
+  "mlx==0.32.5",
+  "mlx-lm @ git+https://github.com/ml-explore/mlx-lm@0d4d3d04f8ab7ce4a51e7209e8615755a48ba94d",
+  # END upstream overrides
+  # mlx-audio caps setuptools<81 for webrtcvad's pkg_resources import;
+  # default.nix patches that import out, so the cap is lifted here.
+  "setuptools>=83.0.0",
+]
+
+[tool.uv.sources]
+omlx = { git = "https://github.com/jundot/omlx.git", tag = "v0.8.5" }

@@ -238,6 +238,7 @@ in
       pkgs.antigravity-cli-latest
       pkgs.jacobi.kimi-code
       pkgs.jacobi.ccusage
+      pkgs.jacobi.hermes-agent
       aiDoctor
       (lib.optional cfg.artifact.enable artifactCli)
     ];

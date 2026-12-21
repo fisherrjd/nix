@@ -85,6 +85,7 @@ jobs:
         env:
           JIX_CACHE_DIR: ${{ runner.temp }}/jix-cache
           NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
         run: |
           set -euo pipefail
           extra_subs="https://cache.g7c.us https://fisherrjd.cachix.org"
@@ -97,24 +98,31 @@ jobs:
 
           for cmd in ${{ matrix.attrs.cmds }}; do
             echo "::group::Build $cmd"
-            built=false
+            out=""
             if [[ -n "$jix_out" && -x "$jix_out/bin/jix" ]]; then
-              if "$jix_out/bin/jix" --show-trace build --no-link --no-write-lock-file --cache --stats \
+              if ! out="$("$jix_out/bin/jix" --show-trace build --no-link --print-out-paths --no-write-lock-file --cache --stats \
                 --option extra-substituters "$extra_subs" \
                 --option extra-trusted-public-keys "$extra_keys" \
-                "$cmd"; then
-                built=true
-              else
+                "$cmd")"; then
+                out=""
                 echo "::warning::jix build failed for $cmd; falling back to nix build"
               fi
             else
               echo "::warning::could not bootstrap jix-static; falling back to nix build"
             fi
 
-            if [[ "$built" != "true" ]]; then
-              nix --show-trace build --no-link "$cmd" \
+            if [[ -z "$out" ]]; then
+              out="$(nix --show-trace build --no-link --print-out-paths "$cmd" \
                 --extra-substituters "$extra_subs" \
-                --extra-trusted-public-keys "$extra_keys"
+                --extra-trusted-public-keys "$extra_keys")"
+            fi
+
+            # cachix-action's daemon never sees what jix builds, so the closure is
+            # pushed by hand. Fork PRs have no token and skip this.
+            if [[ -n "${CACHIX_AUTH_TOKEN:-}" ]]; then
+              echo "$out" | cachix push fisherrjd || echo "::warning::cachix push failed for $cmd"
+            else
+              echo "::notice::no cachix token; skipping push for $cmd"
             fi
             echo "::endgroup::"
           done
