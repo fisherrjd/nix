@@ -590,11 +590,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1793470780,
-        "narHash": "sha256-l+7bUheuSo8jlrftJe4nQGw4uvm/4/IZYQK0UC4zPRU=",
+        "lastModified": 1797897201,
+        "narHash": "sha256-dbmTeM1OPtSrCf/Mouq6ouNBlMiLoxNMlir12/j+kRc=",
         "owner": "fisherrjd",
         "repo": "skribbl",
-        "rev": "23601a3224301d96cdfd9642c6775b743c40fb01",
+        "rev": "99b1a67414e8de4e561529be1e0df3ca58e82c6e",
         "type": "github"
       },
       "original": {
