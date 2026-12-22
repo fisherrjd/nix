@@ -6,7 +6,7 @@ Declarative NixOS, nix-darwin, and Home Manager configurations for personal and 
 
 | Host | OS | User | Role |
 | --- | --- | --- | --- |
-| [`eldo`](hosts/eldo/README.md) | NixOS (`x86_64-linux`) | `jade` | Homelab server (k3s, Postgres/TimescaleDB, `factory`, `modelRouter`, monitoring, Minecraft) |
+| [`eldo`](hosts/eldo/README.md) | NixOS (`x86_64-linux`) | `jade` | Homelab server (k3s, Postgres/TimescaleDB, `factory`, `modelRouter`, monitoring) |
 | [`bifrost`](hosts/bifrost/README.md) | NixOS (`x86_64-linux`) | `jade` | DigitalOcean edge Caddy reverse proxy (`*.jade.rip`) & Tailscale exit node |
 | [`neverland`](hosts/neverland/README.md) | NixOS-WSL (`x86_64-linux`) | `jade` | Windows WSL workstation |
 | [`airbook`](hosts/airbook/README.md) | macOS (`aarch64-darwin`) | `jade` | Personal M1 MacBook Air |
