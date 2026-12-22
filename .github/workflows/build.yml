@@ -22,66 +22,70 @@ jobs:
             extra-trusted-public-keys = cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY= fisherrjd.cachix.org-1:21bdYeKCoWN19OGUDTGU41o60gnEsLHY5+tIpEq7w+A=
       - run: nix run nixpkgs#nixpkgs-fmt -- --check .
       - run: nix run nixpkgs#statix -- check .
-  build:
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        attrs:
-          - os: ubuntu-24.04
-            system: x86_64-linux
-            config_name: eldo
-            cmds: .#nixosConfigurations.eldo.config.system.build.toplevel
-          - os: macos-15
-            system: aarch64-darwin
-            config_name: darwin
-            cmds: .#darwinConfigurations.airbook.system .#darwinConfigurations.gjallar.system
-
-    # Updated job name to use the config_name and os
-    name: nix (${{ matrix.attrs.config_name }} on ${{ matrix.attrs.os }}) # <-- Updated name format
-    runs-on: ${{ matrix.attrs.os }}
+  # GitHub's macOS runners can queue for 10+ minutes, or never start. Linux can evaluate
+  # the darwin configs, so work out which hosts aren't in cachix yet and only build those.
+  darwin-check:
+    name: darwin cache check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      cmds: ${{ steps.check.outputs.cmds }}
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: cachix/install-nix-action@v32
+      - &checkout
+        uses: actions/checkout@v7.0.1
+      - &install-nix
+        uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
             extra-substituters = https://cache.g7c.us https://fisherrjd.cachix.org
             extra-trusted-public-keys = cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY= fisherrjd.cachix.org-1:21bdYeKCoWN19OGUDTGU41o60gnEsLHY5+tIpEq7w+A=
-      - uses: cachix/cachix-action@v17
+      - id: check
+        env:
+          NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
+        run: |
+          # prints the build target unless its output is already in cachix; any failure
+          # (eval, network) counts as not cached, so the mac builds it and reports the error
+          check() {
+            local target=".#darwinConfigurations.$1.system" out hash
+            if out="$(nix eval --raw "$target.outPath")"; then
+              hash="${out#/nix/store/}"
+              if curl -sf --retry 2 -m 20 -o /dev/null "https://fisherrjd.cachix.org/${hash%%-*}.narinfo"; then
+                echo "$1: cached ($out)" >&2
+                return
+              fi
+            fi
+            echo "$1: needs a build ($out)" >&2
+            echo "$target"
+          }
+          check airbook > airbook.txt &
+          check gjallar > gjallar.txt &
+          wait
+          echo "cmds=$(cat airbook.txt gjallar.txt | xargs)" >> "$GITHUB_OUTPUT"
+  darwin:
+    # branch protection requires this exact name; a skipped job counts as passing
+    name: nix (darwin on macos-15)
+    needs: darwin-check
+    if: ${{ !cancelled() && (needs.darwin-check.result != 'success' || needs.darwin-check.outputs.cmds != '') }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      SYSTEM: aarch64-darwin
+      CONFIG_NAME: darwin
+      CMDS: ${{ needs.darwin-check.outputs.cmds || '.#darwinConfigurations.airbook.system .#darwinConfigurations.gjallar.system' }}
+    steps:
+      - *checkout
+      - *install-nix
+      - &cachix
+        uses: cachix/cachix-action@v17
         with:
           name: fisherrjd
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      # eldo fetches the private fisherrjd/factory and fisherrjd/router repos over ssh
-      # (builtins.fetchGit); a read-only fisherrjd-nix-ci app token lets git fetch them over https instead
-      - if: matrix.attrs.config_name == 'eldo'
-        id: factory-token
-        uses: actions/create-github-app-token@v3.4.0
-        with:
-          client-id: ${{ vars.CI_APP_CLIENT_ID }}
-          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
-          repositories: |
-            factory
-            router
-          permission-contents: read
-      - if: matrix.attrs.config_name == 'eldo'
-        env:
-          TOKEN: ${{ steps.factory-token.outputs.token }}
-        run: git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf ssh://git@github.com/
-      # macOS APFS gtar extraction of the ~300 MB bytecode archive takes ~5.5m (longer
-      # than the darwin builds themselves); keep JIX_CACHE_DIR local so gjallar still
-      # reuses airbook's warm L1.5 cache within the same job.
-      - name: Cache jix L1.5 bytecode cache
-        if: runner.os == 'Linux'
-        uses: actions/cache@v6.1.0
-        with:
-          path: ${{ runner.temp }}/jix-cache
-          key: ${{ runner.os }}-jix-${{ matrix.attrs.config_name }}-${{ hashFiles('flake.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-jix-${{ matrix.attrs.config_name }}-
-            ${{ runner.os }}-jix-
+      # No jix bytecode cache here: macOS APFS gtar extraction of the ~300 MB archive takes
+      # ~5.5m, longer than the darwin builds themselves.
       # install-nix-action sets /etc/nix/nix.conf for nix-daemon/jix; CLI flags ensure both
       # caches survive cachix/cachix-action's NIX_USER_CONF_FILES override for nix
-      - name: Build ${{ matrix.attrs.config_name }} with jix (fallback to nix)
+      - &build
+        name: Build ${{ env.CONFIG_NAME }} with jix (fallback to nix)
         env:
           JIX_CACHE_DIR: ${{ runner.temp }}/jix-cache
           NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
@@ -94,9 +98,9 @@ jobs:
           jix_out="$(nix build --no-link --print-out-paths \
             --extra-substituters "$extra_subs" \
             --extra-trusted-public-keys "$extra_keys" \
-            ".#jacobi.legacyPackages.${{ matrix.attrs.system }}.jix-static" || true)"
+            ".#jacobi.legacyPackages.${SYSTEM}.jix-static" || true)"
 
-          for cmd in ${{ matrix.attrs.cmds }}; do
+          for cmd in $CMDS; do
             echo "::group::Build $cmd"
             out=""
             if [[ -n "$jix_out" && -x "$jix_out/bin/jix" ]]; then
@@ -126,3 +130,38 @@ jobs:
             fi
             echo "::endgroup::"
           done
+  eldo:
+    name: nix (eldo on ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SYSTEM: x86_64-linux
+      CONFIG_NAME: eldo
+      CMDS: .#nixosConfigurations.eldo.config.system.build.toplevel
+    steps:
+      - *checkout
+      - *install-nix
+      - *cachix
+      # eldo fetches the private fisherrjd/factory and fisherrjd/router repos over ssh
+      # (builtins.fetchGit); a read-only fisherrjd-nix-ci app token lets git fetch them over https instead
+      - id: factory-token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          repositories: |
+            factory
+            router
+          permission-contents: read
+      - env:
+          TOKEN: ${{ steps.factory-token.outputs.token }}
+        run: git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf ssh://git@github.com/
+      - name: Cache jix L1.5 bytecode cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ runner.temp }}/jix-cache
+          key: ${{ runner.os }}-jix-${{ env.CONFIG_NAME }}-${{ hashFiles('flake.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-jix-${{ env.CONFIG_NAME }}-
+            ${{ runner.os }}-jix-
+      - *build
