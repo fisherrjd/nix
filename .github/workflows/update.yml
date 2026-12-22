@@ -36,7 +36,7 @@ jobs:
 
           nix flake update
       # fisherrjd-nix-ci app token: unlike GITHUB_TOKEN, PRs it opens still trigger the build workflow
-      - uses: actions/create-github-app-token@v3.4.0
+      - uses: actions/create-github-app-token@v3.5.0
         id: app
         with:
           client-id: ${{ vars.CI_APP_CLIENT_ID }}
