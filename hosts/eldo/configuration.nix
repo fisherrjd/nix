@@ -43,6 +43,8 @@ in
   boot = {
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;
+    # enableIPv6 = false alone is not enough: NetworkManager turns IPv6 back on per interface
+    kernelParams = [ "ipv6.disable=1" ];
     kernel.sysctl = {
       "net.ipv4.ip_forward" = 1;
       "net.ipv4.conf.all.forwarding" = 1;
