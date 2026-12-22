@@ -1,6 +1,6 @@
 # Eldo
 
-Bare-metal NixOS homelab server (`x86_64-linux`). Runs k3s, Postgres/TimescaleDB (`ge-data`), `factory`, `model-router`, Grafana/Prometheus/Loki/Alloy monitoring, Syncthing + Obsidian autocommit, `ntfy-sh`, and the Minecraft server.
+Bare-metal NixOS homelab server (`x86_64-linux`). Runs k3s, Postgres/TimescaleDB (`ge-data`), `factory`, `model-router`, Grafana/Prometheus/Loki/Alloy monitoring, Syncthing + Obsidian autocommit, and `ntfy-sh`.
 
 ## Setup
 
