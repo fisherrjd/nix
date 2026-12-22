@@ -16,9 +16,9 @@ in
       # source shortcut. That shortcut is turned off here, so ctrl+space is free.
       hotkey = "ctrl+space";
       autostart = true;
-      # the bottom half of the screen
-      y = 0.5;
-      height = 0.5;
+      # the bottom two thirds of the screen; y + height must not exceed 1
+      y = 0.34;
+      height = 0.66;
     };
   };
 }
