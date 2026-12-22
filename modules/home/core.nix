@@ -1,7 +1,7 @@
 # Core home-manager identity and base settings. Owns the canonical
 # `home.sessionVariables`; other modules read individual values via
 # `config.home.sessionVariables.<NAME>` rather than redefining them.
-{ pkgs, username, home-manager, ... }:
+{ lib, pkgs, username, home-manager, ... }:
 let
   inherit (pkgs.hax) isLinux;
 
@@ -17,6 +17,33 @@ in
 
   # broken manpages upstream, see: https://github.com/nix-community/home-manager/issues/3342
   manual.manpages.enable = false;
+
+  # Prune user XDG profiles (~/.local/state/nix/profiles) 30m before root's
+  # Sunday 03:00 nix-gc runs. Home Manager's nix.gc passes options as a single
+  # launchd argv on Darwin, so Darwin uses a direct launchd agent instead.
+  nix.gc = lib.mkIf isLinux {
+    automatic = true;
+    dates = "Sun *-*-* 02:30:00";
+    options = "--delete-older-than 14d";
+  };
+
+  launchd.agents.nix-user-gc = lib.mkIf (!isLinux) {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "${pkgs.nix}/bin/nix-collect-garbage"
+        "--delete-older-than"
+        "14d"
+      ];
+      StartCalendarInterval = [
+        {
+          Weekday = 0;
+          Hour = 2;
+          Minute = 30;
+        }
+      ];
+    };
+  };
 
   home = {
     inherit username homeDirectory;
