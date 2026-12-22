@@ -104,7 +104,10 @@ in
   ];
   system.stateVersion = "24.05";
 
-  home-manager.users.jade = common.jade;
+  home-manager.users.jade = {
+    imports = [ common.jade ];
+    my.mcp.sculta.enable = true;
+  };
 
   systemd = {
     targets = {

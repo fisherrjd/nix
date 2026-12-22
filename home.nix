@@ -14,6 +14,7 @@ in
     ./modules/home/jet.nix
     ./modules/home/packages.nix
     ./modules/home/ai.nix
+    ./modules/home/mcp.nix
   ] ++ pkgs.lib.optional isLinux "${flake.inputs.vscode-server}/modules/vscode-server/home.nix";
 
   _module.args = {

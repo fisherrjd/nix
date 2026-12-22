@@ -39,7 +39,10 @@ in
     };
   };
 
-  home-manager.users.jade = common.jade;
+  home-manager.users.jade = {
+    imports = [ common.jade ];
+    my.mcp.sculta.enable = true;
+  };
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   programs = {
     command-not-found.enable = false;

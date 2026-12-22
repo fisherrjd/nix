@@ -1,4 +1,4 @@
-{ pkgs, lib, machine-name, ... }:
+{ pkgs, lib, ... }:
 {
   home.packages = with pkgs.jacobi;
     lib.flatten [
@@ -10,9 +10,6 @@
       curl_pog_scripts
       aq
       mica
-      (lib.optionals (builtins.elem machine-name [ "eldo" "neverland" ]) [
-        sculta
-      ])
     ];
 
 }

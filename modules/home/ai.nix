@@ -233,9 +233,21 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    programs = {
+      claude-code = lib.mkIf (builtins.elem "claude" cfg.harnesses) {
+        enable = true;
+        package = pkgs.claude-code-latest;
+        enableMcpIntegration = true;
+      };
+
+      antigravity-cli = lib.mkIf (builtins.elem "antigravity" cfg.harnesses) {
+        enable = true;
+        package = pkgs.antigravity-cli-latest;
+        enableMcpIntegration = true;
+      };
+    };
+
     home.packages = lib.flatten [
-      pkgs.claude-code-latest
-      pkgs.antigravity-cli-latest
       pkgs.jacobi.kimi-code
       pkgs.jacobi.ccusage
       pkgs.jacobi.hermes-agent
@@ -257,6 +269,10 @@ in
           }
         '';
       };
+    }
+      // lib.optionalAttrs (builtins.elem "antigravity" cfg.harnesses && config.programs.mcp.servers != { }) {
+      # Antigravity creates an empty mcp_config.json on first launch; allow HM to replace it.
+      ".gemini/config/mcp_config.json".force = true;
     }
       // {
       ".claude/hooks/ai-guard.sh" = {
