@@ -74,6 +74,7 @@ let
     "chores.jade.rip" = proxy "eldo:3030";
     "workout.jade.rip" = proxy "eldo:3041";
     "recipes.jade.rip" = proxy "eldo:3051";
+    "flash.jade.rip" = proxy "eldo:3061";
     # agent-published pages; the app does its own auth (API token + passkey)
     "artifact.jade.rip" = proxy "eldo:3090";
 
