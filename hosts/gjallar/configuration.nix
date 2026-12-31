@@ -1,9 +1,14 @@
-{ lib, pkgs, ... }:
+{ flake, lib, pkgs, ... }:
 let
   hostname = "gjallar";
   username = "jadfis";
+  switchboard = import ../switchboard.nix { inherit (flake.inputs) nixpkgs; };
 in
 {
+  imports = [
+    switchboard.darwinModules.default
+  ];
+
   environment = {
     systemPath = [ "/opt/homebrew/bin" "/opt/homebrew/sbin" ];
     systemPackages = with pkgs; [
@@ -44,6 +49,19 @@ in
     secretsDir = "/Users/${username}/.config/sinch/meetings";
     vaultPath = "/Users/${username}/vaults/meetings";
     logDir = "/Users/${username}/Library/Logs/sinch-meetings";
+  };
+
+  # Switchboard harness with containerized sandboxes (github.com/fisherrjd/switchboard-tek)
+  # runtime: "auto" (uses active Podman/Colima/Docker/OrbStack), "colima", or "podman"
+  # Set vm.manage = true to have launchd auto-start Colima or Podman Machine on login.
+  services.switchboard = {
+    enable = true;
+    user = username;
+    home = "/Users/${username}/switchboard";
+    runtime = "auto";
+    host = "127.0.0.1";
+    port = 9999;
+    vm.manage = false;
   };
 
   launchd.user.agents = {
