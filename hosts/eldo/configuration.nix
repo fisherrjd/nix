@@ -28,7 +28,7 @@ let
     self = modelRouter;
     inherit (flake.inputs) nixpkgs;
   };
-  switchboard = import ../switchboard.nix { inherit (flake.inputs) nixpkgs; };
+  switchboard = import ../../modules/switchboard.nix { inherit (flake.inputs) nixpkgs; };
 in
 {
   imports =

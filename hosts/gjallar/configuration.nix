@@ -2,7 +2,7 @@
 let
   hostname = "gjallar";
   username = "jadfis";
-  switchboard = import ../switchboard.nix { inherit (flake.inputs) nixpkgs; };
+  switchboard = import ../../modules/switchboard.nix { inherit (flake.inputs) nixpkgs; };
 in
 {
   imports = [
