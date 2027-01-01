@@ -7,7 +7,7 @@ let
   src = builtins.fetchGit {
     url = "ssh://git@github.com/fisherrjd/switchboard-tek.git";
     ref = "main";
-    rev = "bf8e757ab3f092384ecbc64b9b438a900f5da76a";
+    rev = "1b4c2e7be533da51f0292f0ff75d7d13fc25dd64";
   };
   flake = (import "${src}/flake.nix").outputs {
     self = flake;
