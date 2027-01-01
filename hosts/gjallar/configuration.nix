@@ -52,13 +52,12 @@ in
   };
 
   # Switchboard harness with containerized sandboxes (github.com/fisherrjd/switchboard-tek)
-  # runtime: "auto" (uses active Podman/Colima/Docker/OrbStack), "colima", or "podman"
-  # Set vm.manage = true to have launchd auto-start Colima or Podman Machine on login.
+  # Uses the existing Docker runtime on gjallar (OrbStack / Docker Desktop / Rancher / Homebrew).
   services.switchboard = {
     enable = true;
     user = username;
     home = "/Users/${username}/switchboard";
-    runtime = "auto";
+    runtime = "docker";
     host = "127.0.0.1";
     port = 9999;
     vm.manage = false;
