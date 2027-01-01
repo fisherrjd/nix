@@ -61,6 +61,20 @@ in
     host = "127.0.0.1";
     port = 9999;
     vm.manage = false;
+    egressProxy = {
+      enable = true;
+      registries = [
+        {
+          host = "gitlab.com";
+          pathPatterns = [
+            "/api/v4/packages/npm/*"
+            "/api/v4/groups/*/-/packages/npm/*"
+            "/api/v4/projects/*/packages/npm/*"
+          ];
+          npmrcFile = "/Users/${username}/.npmrc";
+        }
+      ];
+    };
   };
 
   launchd.user.agents = {
