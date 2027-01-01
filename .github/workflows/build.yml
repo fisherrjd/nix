@@ -39,6 +39,18 @@ jobs:
           extra_nix_config: |
             extra-substituters = https://cache.g7c.us https://fisherrjd.cachix.org
             extra-trusted-public-keys = cache.g7c.us:dSWpE2B5zK/Fahd7npIQWM4izRnVL+a4LiCAnrjdoFY= fisherrjd.cachix.org-1:21bdYeKCoWN19OGUDTGU41o60gnEsLHY5+tIpEq7w+A=
+      # gjallar fetches private fisherrjd/switchboard-tek over ssh (builtins.fetchGit)
+      - id: switchboard-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          repositories: |
+            switchboard-tek
+          permission-contents: read
+      - env:
+          TOKEN: ${{ steps.switchboard-token.outputs.token }}
+        run: git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf ssh://git@github.com/
       - id: check
         env:
           NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
@@ -80,6 +92,18 @@ jobs:
         with:
           name: fisherrjd
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      # gjallar fetches private fisherrjd/switchboard-tek over ssh (builtins.fetchGit)
+      - id: switchboard-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          repositories: |
+            switchboard-tek
+          permission-contents: read
+      - env:
+          TOKEN: ${{ steps.switchboard-token.outputs.token }}
+        run: git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf ssh://git@github.com/
       # No jix bytecode cache here: macOS APFS gtar extraction of the ~300 MB archive takes
       # ~5.5m, longer than the darwin builds themselves.
       # install-nix-action sets /etc/nix/nix.conf for nix-daemon/jix; CLI flags ensure both
@@ -142,7 +166,7 @@ jobs:
       - *checkout
       - *install-nix
       - *cachix
-      # eldo fetches the private fisherrjd/factory and fisherrjd/router repos over ssh
+      # eldo fetches the private fisherrjd/factory, fisherrjd/router, and fisherrjd/switchboard-tek repos over ssh
       # (builtins.fetchGit); a read-only fisherrjd-nix-ci app token lets git fetch them over https instead
       - id: factory-token
         uses: actions/create-github-app-token@v3.5.0
@@ -152,6 +176,7 @@ jobs:
           repositories: |
             factory
             router
+            switchboard-tek
           permission-contents: read
       - env:
           TOKEN: ${{ steps.factory-token.outputs.token }}

@@ -28,6 +28,7 @@ let
     self = modelRouter;
     inherit (flake.inputs) nixpkgs;
   };
+  switchboard = import ../../modules/switchboard.nix { inherit (flake.inputs) nixpkgs; };
 in
 {
   imports =
@@ -38,6 +39,7 @@ in
       ../../modules/nixos/monitoring.nix
       factory.nixosModules.default
       modelRouter.nixosModules.default
+      switchboard.nixosModules.default
     ];
   # Bootloader.
   boot = {
@@ -153,6 +155,15 @@ in
           # every namespace ops main renders into (osrs-ge: the ge-* services)
           namespaces = [ "default" "osrs-ge" ];
         };
+      };
+
+      # Switchboard harness with containerized sandboxes (github.com/fisherrjd/switchboard-tek)
+      switchboard = {
+        enable = true;
+        runtime = "podman";
+        host = "127.0.0.1";
+        port = 9999;
+        preloadImages = true;
       };
 
       monitoring = {
